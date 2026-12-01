@@ -30,7 +30,7 @@
     "@types/url-parse": "^1.4.11",
     "eslint": "^9.39.2",
     "eslint-plugin-jest": "^29.15.2",
-    "glob": "^13.0.6",
+    "glob": "^14.0.6",
     "globals": "^17.6.0",
     "jest": "^30.4.0",
     "maven": "github:karlvr/node-maven",
