@@ -6,14 +6,14 @@ jobs:
     strategy:
       matrix:
         node-version:
-          - 18.x
-          - 20.x
           - 22.x
           - 24.x
+          - 26.x
         include:
-          # Compile and run the generated code only on the latest Node version.
-          # The other versions run the quick tests, which check the generators themselves.
-          - node-version: 24.x
+          # Compile the generated code, and run the generated Java code, only on the latest Node version.
+          # The other versions run the Node compatibility tests: they generate the code for every
+          # specification, and run the conformance tests for the generated TypeScript clients.
+          - node-version: 26.x
             full-tests: true
     steps:
       - name: Check out repository code
@@ -47,6 +47,6 @@ jobs:
       - name: Run all tests
         if: matrix.full-tests
         run: pnpm test
-      - name: Run quick tests
+      - name: Run Node compatibility tests
         if: '!matrix.full-tests'
-        run: pnpm test:quick
+        run: pnpm test:node-compat

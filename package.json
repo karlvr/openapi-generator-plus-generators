@@ -2,7 +2,7 @@
   "name": "openapi-generator-plus-generators",
   "private": true,
   "engines": {
-    "node": ">=20",
+    "node": ">=22",
     "pnpm": ">=9"
   },
   "packageManager": "pnpm@10.33.4",
@@ -15,7 +15,7 @@
     "release": "pnpm clean && pnpm build && pnpm test && pnpm publish --recursive && pnpm exec changeset tag && pnpm install",
     "release:version": "pnpm changeset version && pnpm install",
     "test": "pnpm --recursive --workspace-concurrency 1 test",
-    "test:quick": "pnpm --recursive --workspace-concurrency 1 test -- --passWithNoTests --testPathIgnorePatterns /node_modules/ /dist/ '/compile[^/]*\\.spec\\.ts$' '/conformance\\.spec\\.ts$' '/run-tests\\.spec\\.ts$'",
+    "test:node-compat": "SKIP_COMPILE=1 pnpm --recursive --workspace-concurrency 1 test -- --testPathIgnorePatterns /node_modules/ /dist/ '/run-tests\\.spec\\.ts$' '/java-[^/]*/src/__tests__/conformance\\.spec\\.ts$'",
     "watch": "pnpm --parallel watch"
   },
   "devDependencies": {

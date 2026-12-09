@@ -13,6 +13,10 @@ export async function prepare(spec: string, config?: CodegenConfig): Promise<Cod
 }
 
 export async function compile(basePath: string): Promise<void> {
+	/* The Node compatibility tests generate the code, but do not compile it */
+	if (process.env.SKIP_COMPILE) {
+		return
+	}
 	return new Promise(function(resolve, reject) {
 		exec(
 			'pnpm install', 
