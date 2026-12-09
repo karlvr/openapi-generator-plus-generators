@@ -12,13 +12,13 @@
     "clean": "pnpm --recursive clean",
     "clean:node": "pnpm --recursive exec rm -rf node_modules && rm -rf node_modules",
     "lint": "eslint packages/*/src/**",
-    "release": "pnpm clean && pnpm build && pnpm test && pnpm publish --recursive && pnpm exec changeset tag && pnpm install",
+    "release": "pnpm clean && pnpm build && pnpm test && pnpm publish --recursive && pnpm exec changeset git-tag && pnpm install",
     "release:version": "pnpm changeset version && pnpm install",
     "test": "pnpm --recursive --workspace-concurrency 1 test",
     "watch": "pnpm --parallel watch"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.30.0",
+    "@changesets/cli": "^3.1.0",
     "@eslint/js": "^9.39.2",
     "@openapi-generator-plus/client-conformance": "workspace:*",
     "@stylistic/eslint-plugin": "^5.6.1",
