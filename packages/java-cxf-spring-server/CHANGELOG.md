@@ -1,5 +1,12 @@
 # @openapi-generator-plus/java-cxf-spring-server-generator
 
+## 4.1.2
+
+### Patch Changes
+
+- Updated dependencies [450a7d8]
+  - @openapi-generator-plus/java-jaxrs-server-generator@5.0.2
+
 ## 4.1.1
 
 ### Patch Changes

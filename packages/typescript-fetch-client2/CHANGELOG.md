@@ -1,5 +1,23 @@
 # @openapi-generator-plus/typescript-fetch-client-generator2
 
+## 2.1.2
+
+### Patch Changes
+
+- 450a7d8: Compile an operation whose `default` response has no content
+  
+  The TypeScript client named the interface for such a response differently in the response union and
+  in its declaration, and typed its status as `default`. It now uses one name in both places, and the
+  status of a catch-all response is a `number`.
+  
+  The Java server sent `Response.status(default)` when the success response was the `default`
+  response. It now sends 200, because a catch-all response documents no status code.
+- 7cff0d2: Compile a response header whose schema is a `date-time` or a `boolean`
+  
+  The client read each header twice, and TypeScript does not narrow the second read, so the value
+  had the type `string | null`. `new Date(...)` did not accept it, and a boolean header had the type
+  `boolean | ""`. The conversion now receives a `string`.
+
 ## 2.1.1
 
 ### Patch Changes
