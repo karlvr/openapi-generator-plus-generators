@@ -15,6 +15,7 @@
     "release": "pnpm clean && pnpm build && pnpm test && pnpm publish --recursive && pnpm exec changeset tag && pnpm install",
     "release:version": "pnpm changeset version && pnpm install",
     "test": "pnpm --recursive --workspace-concurrency 1 test",
+    "test:quick": "pnpm --recursive --workspace-concurrency 1 test -- --passWithNoTests --testPathIgnorePatterns /node_modules/ /dist/ '/compile[^/]*\\.spec\\.ts$' '/conformance\\.spec\\.ts$' '/run-tests\\.spec\\.ts$'",
     "watch": "pnpm --parallel watch"
   },
   "devDependencies": {
