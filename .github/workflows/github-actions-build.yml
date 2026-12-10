@@ -6,17 +6,32 @@ jobs:
     strategy:
       matrix:
         node-version:
-          - 18.x
-          - 20.x
+          - 22.x
           - 24.x
+          - 26.x
+        include:
+          # Compile the generated code, and run the generated Java code, only on the latest Node version.
+          # The other versions run the Node compatibility tests: they generate the code for every
+          # specification, and run the conformance tests for the generated TypeScript clients.
+          - node-version: 26.x
+            full-tests: true
     steps:
       - name: Check out repository code
         uses: actions/checkout@v6
-      - name: Set up JDK 11
+      - name: Set up JDK 25
+        if: matrix.full-tests
         uses: actions/setup-java@v5
         with:
           java-version: '25'
-          distribution: 'adopt'
+          distribution: 'temurin'
+      - name: Cache Maven repository
+        if: matrix.full-tests
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('packages/*/src/templates/pom.ts') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
       # https://pnpm.io/continuous-integration
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
@@ -29,4 +44,9 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
-      - run: pnpm test
+      - name: Run all tests
+        if: matrix.full-tests
+        run: pnpm test
+      - name: Run Node compatibility tests
+        if: '!matrix.full-tests'
+        run: pnpm test:node-compat

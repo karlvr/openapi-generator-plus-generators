@@ -26,6 +26,10 @@ for (const variant of VARIANTS) {
 		await testGenerate(result, {
 			testName: `compile/${variant.name}`,
 			postProcess: async(basePath) => {
+				/* The Node compatibility tests generate the code, but do not compile it */
+				if (process.env.SKIP_COMPILE) {
+					return
+				}
 				const mvn = Maven.create({ cwd: basePath, quiet: true })
 				await mvn.execute('compile')
 			},
