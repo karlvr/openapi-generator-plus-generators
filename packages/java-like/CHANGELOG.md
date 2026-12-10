@@ -1,5 +1,19 @@
 # @openapi-generator-plus/java-like-generator-helper
 
+## 2.7.0
+
+### Minor Changes
+
+- e382cf3: Require Node 22 or later
+  
+  Each package now declares `"engines": { "node": ">=22" }`. Node 18 and Node 20 have reached
+  end-of-life, and CI no longer tests them.
+
+### Patch Changes
+
+- Updated dependencies [e382cf3]
+  - @openapi-generator-plus/generator-common@1.10.0
+
 ## 2.6.9
 
 ### Patch Changes
