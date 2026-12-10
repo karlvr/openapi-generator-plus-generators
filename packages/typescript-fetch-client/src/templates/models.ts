@@ -28,8 +28,8 @@ ${stmt}
 export function models(generatorContext: CodegenGeneratorContext, ctx: DocumentContext, hooks: FetchClientHooks): string {
 	return ts`
 ${header(ctx)}${ctx.dateApproach === DateApproach.BlindDate
-		? '\n\nimport { LocalDateString, LocalTimeString, LocalDateTimeString, OffsetDateTimeString } from \'blind-date\';'
-		: ''}
+	? '\n\nimport { LocalDateString, LocalTimeString, LocalDateTimeString, OffsetDateTimeString } from \'blind-date\';'
+	: ''}
 ${maybe(hooks.modelsImports?.(ctx))}
 
 export namespace ${ctx.apiNamespace} {

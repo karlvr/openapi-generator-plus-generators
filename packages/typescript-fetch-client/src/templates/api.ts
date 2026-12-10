@@ -28,7 +28,7 @@ import { Configuration } from "./configuration";
 import { BASE_PATH, COLLECTION_FORMATS, encodeURIPathSegment, FetchAPI, FetchArgs, BaseAPI, RequiredError, defaultFetch } from "./runtime";
 import { ${ctx.apiNamespace} } from "./models";
 ${when(ctx.dateApproach === DateApproach.BlindDate,
-		'import { LocalDateString, LocalTimeString, LocalDateTimeString, OffsetDateTimeString } from \'blind-date\';')}
+	'import { LocalDateString, LocalTimeString, LocalDateTimeString, OffsetDateTimeString } from \'blind-date\';')}
 ${maybe(hooks.apiImports?.(ctx))}
 
 export type FactoryFunction<T> = (configuration?: Configuration, basePath?: string, fetch?: FetchAPI) => T;

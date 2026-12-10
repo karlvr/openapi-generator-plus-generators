@@ -12,7 +12,9 @@ describe('ts tagged template', () => {
 
 		test('renders Stringable values via toString', () => {
 			class Foo {
-				toString() { return 'foo!' }
+				toString() {
+					return 'foo!'
+				}
 			}
 			expect(ts`a ${new Foo()} b`).toBe('a foo! b')
 		})

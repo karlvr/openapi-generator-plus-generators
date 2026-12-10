@@ -29,7 +29,6 @@ async function detectPreferredLineEnding(outputPath: string): Promise<string | u
 export async function emit(content: string, outputPath: string, replace: boolean): Promise<void> {
 	if (outputPath === '-') {
 		const normalised = content.replace(/\r\n/g, '\n').replace(/\n/g, EOL)
-		// eslint-disable-next-line no-console
 		console.log(normalised)
 		return
 	}
