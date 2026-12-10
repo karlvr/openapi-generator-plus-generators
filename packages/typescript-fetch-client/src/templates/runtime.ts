@@ -28,8 +28,8 @@ ${(hooks.runtimeImports ?? defaultRuntimeImports)(ctx)}
 import { Configuration } from "./configuration";
 
 ${(ctx.servers && ctx.servers.length > 0)
-		? `export const BASE_PATH = "${ctx.servers[0].url}".replace(/\\/+$/, "");`
-		: 'export const BASE_PATH = "";'}
+	? `export const BASE_PATH = "${ctx.servers[0].url}".replace(/\\/+$/, "");`
+	: 'export const BASE_PATH = "";'}
 
 /**
  *

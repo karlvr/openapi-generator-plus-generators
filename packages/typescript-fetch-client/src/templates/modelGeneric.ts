@@ -14,9 +14,9 @@ export function modelGeneric(generatorContext: CodegenGeneratorContext, schema: 
 	return ts`
 ${maybe(schemaDocumentation(schema))}
 export interface ${name}${when(parents.length > 0 || implementsList.length > 0, () => ` extends ${join([
-		each(parents, (p) => extendsClause(schema, p, p.nativeType.parentType), ', '),
-		each(implementsList, (i) => extendsClause(schema, i, i.nativeType.nativeType), ', '),
-	], ', ')}`)} {
+	each(parents, (p) => extendsClause(schema, p, p.nativeType.parentType), ', '),
+	each(implementsList, (i) => extendsClause(schema, i, i.nativeType.nativeType), ', '),
+], ', ')}`)} {
 ${maybe(discriminator(schema))}
 ${maybe(schema.additionalProperties, ap => `	[key: string]: ${ap.component.nativeType} | undefined;\n`)}
 ${each(declaredProperties(schema), (p) => ts`

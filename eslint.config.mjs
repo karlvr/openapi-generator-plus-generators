@@ -55,7 +55,7 @@ export default tseslint.config(
 			'space-unary-ops': 'warn',
 			'switch-colon-spacing': 'warn',
 			'template-curly-spacing': 'warn',
-			'quotes': ['warn', 'single'],
+			'quotes': ['warn', 'single', { avoidEscape: true }],
 			'yield-star-spacing': 'warn',
 		},
 	}
