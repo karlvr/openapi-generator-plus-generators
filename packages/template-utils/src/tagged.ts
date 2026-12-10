@@ -47,6 +47,9 @@ export type Stringable = object & { toString(): string }
  */
 export type TsValue = string | Skip | Stringable
 
+/** Marks a line that the template removes, because a value on it rendered as `SKIP`. */
+const SKIP_MARKER = '\x00SKIP\x00'
+
 /**
  * Tagged template for emitting source code.
  *
@@ -88,8 +91,6 @@ export function ts(strings: TemplateStringsArray, ...values: TsValue[]): string 
 	}
 	return finalise(result)
 }
-
-const SKIP_MARKER = '\x00SKIP\x00'
 
 /**
  * Render a {@link TsValue} into a string, or return {@link SKIP} when the
