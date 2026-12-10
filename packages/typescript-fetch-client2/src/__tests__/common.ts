@@ -65,6 +65,10 @@ const STRICT_TSCONFIG = {
  * {@link compile}, which installs TypeScript.
  */
 export async function compileStrict(basePath: string): Promise<void> {
+	/* The Node compatibility tests generate the code, but do not compile it */
+	if (process.env.SKIP_COMPILE) {
+		return
+	}
 	await fs.writeFile(path.join(basePath, 'tsconfig.strict.json'), JSON.stringify(STRICT_TSCONFIG, null, '\t'))
 	return new Promise(function(resolve, reject) {
 		exec(
