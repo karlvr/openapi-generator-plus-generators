@@ -29,6 +29,9 @@ public class ConformanceDriver extends ConformanceHarness {
 	private static final String QUERY_VALUE = "a b+c&d=e%f#g";
 	private static final String TEXT_BODY = "plain \"text\" body";
 	private static final String BINARY_BODY = "binary content";
+	private static final String PHOTO = "photo content";
+	private static final String[] THUMBNAILS = { "thumbnail one", "thumbnail two" };
+	private static final String VARIANT_JSON_NAME = "json name";
 
 	public static void main(String[] args) throws Exception {
 		new ConformanceDriver(args[0], args[1]).drive();
@@ -36,6 +39,22 @@ public class ConformanceDriver extends ConformanceHarness {
 
 	private ConformanceDriver(String baseUrl, String resultsPath) {
 		super(baseUrl, resultsPath);
+	}
+
+	/**
+	 * The photo and the thumbnails of the multipart file cases. The client has no way to give a
+	 * binary part a filename, so the files have none.
+	 */
+	private static com.example.model.MultipartFilesRequest.MultipartFormData files() {
+		java.util.List<com.example.model.MultipartFilesRequest.MultipartFormData.ThumbnailsPart> thumbnails = new ArrayList<>();
+		for (String thumbnail : THUMBNAILS) {
+			thumbnails.add(new com.example.model.MultipartFilesRequest.MultipartFormData.ThumbnailsPart()
+				.value(thumbnail.getBytes(Charset.forName("UTF-8"))));
+		}
+		return new com.example.model.MultipartFilesRequest.MultipartFormData()
+			.photo(new com.example.model.MultipartFilesRequest.MultipartFormData.PhotoPart()
+				.value(PHOTO.getBytes(Charset.forName("UTF-8"))))
+			.thumbnails(thumbnails);
 	}
 
 	private com.example.model.QueryObject anObject() {
@@ -280,6 +299,15 @@ public class ConformanceDriver extends ConformanceHarness {
 			return multipart.multipartParts(request).execute();
 		});
 
+		startCase("multipart-file-content-type");
+		call(() -> multipart.multipartFiles(files()).execute());
+
+		startCase("multipart-file-filename");
+		call(() -> multipart.multipartFiles(files()).execute());
+
+		startCase("multipart-file-without-filename");
+		call(() -> multipart.multipartFiles(files()).execute());
+
 		startCase("json-null-properties");
 		call(() -> {
 			com.example.model.JsonBody body = new com.example.model.JsonBody().name("n");
@@ -302,6 +330,9 @@ public class ConformanceDriver extends ConformanceHarness {
 
 		startCase("body-binary");
 		call(() -> bodyApi.bodyBinary(BINARY_BODY.getBytes(Charset.forName("UTF-8"))).execute());
+
+		startCase("body-variant-json");
+		call(() -> bodyApi.bodyVariants(new com.example.model.VariantBody().name(VARIANT_JSON_NAME)).execute());
 
 		startCase("body-shared-model");
 		call(() -> bodyApi.bodySharedJson(new com.example.model.SharedBody()

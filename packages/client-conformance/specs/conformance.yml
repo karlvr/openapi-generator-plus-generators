@@ -425,6 +425,38 @@ paths:
         "200":
           description: OK
 
+  /multipart/files:
+    post:
+      operationId: multipartFiles
+      description: >-
+        A multipart body whose binary parts declare a content type other than
+        application/octet-stream, as a single part and as an array of parts.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - photo
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                thumbnails:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+            encoding:
+              photo:
+                contentType: image/jpeg
+              thumbnails:
+                contentType: image/png
+      responses:
+        "200":
+          description: OK
+
   #
   # JSON request bodies
   #
@@ -488,6 +520,31 @@ paths:
             schema:
               type: string
               format: binary
+      responses:
+        "200":
+          description: OK
+
+  /body/variants:
+    put:
+      operationId: bodyVariants
+      description: >-
+        A request body with a JSON, a form, a multipart and a text content. A
+        generator can give each content an operation of its own.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VariantBody'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VariantForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VariantUpload'
+          text/plain:
+            schema:
+              type: string
       responses:
         "200":
           description: OK
@@ -764,6 +821,29 @@ components:
           type: array
           items:
             type: string
+
+    VariantBody:
+      type: object
+      properties:
+        name:
+          type: string
+
+    VariantForm:
+      type: object
+      properties:
+        title:
+          type: string
+
+    VariantUpload:
+      type: object
+      required:
+        - image
+      properties:
+        name:
+          type: string
+        image:
+          type: string
+          format: binary
 
     ErrorObject:
       type: object

@@ -21,12 +21,23 @@ const PATH_SEGMENT = 'a b/c?d#e&f+g%h:i@j'
 const QUERY_VALUE = 'a b+c&d=e%f#g'
 const TEXT_BODY = 'plain "text" body'
 const BINARY_BODY = 'binary content'
+const PHOTO = { content: 'photo content', filename: 'photo.jpg' }
+const THUMBNAILS = [{ content: 'thumbnail one', filename: 'one.png' }, { content: 'thumbnail two', filename: 'two.png' }]
+const VARIANT_JSON = { name: 'json name' }
 const API_KEY_HEADER = 'header-key'
 const API_KEY_QUERY = 'query-key'
 const BEARER_TOKEN = 'bearer-token'
 const BASIC_USERNAME = 'basic-user'
 const BASIC_PASSWORD = 'basic-secret'
 const ERROR_HEADER = 'X-Error-Code'
+
+/** The photo and the thumbnails of the multipart file cases, each as a file with its filename. */
+function files(): Api.MultipartFilesRequest.MultipartFormData {
+	return {
+		photo: { value: new File([PHOTO.content], PHOTO.filename) },
+		thumbnails: THUMBNAILS.map(file => ({ value: new File([file.content], file.filename) })),
+	}
+}
 
 function anObject(): Api.QueryObject {
 	return { name: 'x', count: 1, when: WHEN }
@@ -215,6 +226,12 @@ async function main(): Promise<void> {
 	await startCase('multipart-null')
 	await call(() => multipart.multipartParts({ nullableText: null, nullableJson: null, nullableFile: null }))
 
+	await startCase('multipart-file-content-type')
+	await call(() => multipart.multipartFiles(files()))
+
+	await startCase('multipart-file-filename')
+	await call(() => multipart.multipartFiles(files()))
+
 	await startCase('json-null-properties')
 	await call(() => json.jsonBody({
 		name: 'n',
@@ -236,6 +253,9 @@ async function main(): Promise<void> {
 
 	await startCase('body-binary')
 	await call(() => bodyApi.bodyBinary(BINARY_BODY))
+
+	await startCase('body-variant-json')
+	await call(() => bodyApi.bodyVariants(VARIANT_JSON))
 
 	await startCase('body-shared-model')
 	await call(() => bodyApi.bodySharedJson({ name: 'j', tags: ['a', 'b'] }))

@@ -51,6 +51,51 @@ export const TEXT_BODY = 'plain "text" body'
 export const BINARY_BODY = 'binary content'
 
 /**
+ * The files that the multipart file cases send: the photo, and the thumbnails in order.
+ *
+ * Each file has its own content and filename, so a client that sends a file under the wrong
+ * part, or in the wrong order, shows it.
+ */
+export const FILES = {
+	photo: { content: 'photo content', filename: 'photo.jpg' },
+	thumbnails: [
+		{ content: 'thumbnail one', filename: 'one.png' },
+		{ content: 'thumbnail two', filename: 'two.png' },
+	],
+}
+
+/**
+ * The values that the request body variant cases send, one for each content of the
+ * operation.
+ */
+export const VARIANTS = {
+	json: { name: 'json name' },
+	form: { title: 'form title' },
+	multipart: { name: 'multipart name', image: 'image content' },
+	text: 'variant text',
+}
+
+/** The reason that a driver cannot send a content other than the first content of an operation. */
+const ONE_OPERATION = 'the generator makes one method for each operation, and the method sends the first content'
+
+/** The drivers whose generator makes one method for each operation, each with {@link ONE_OPERATION}. */
+const ONE_OPERATION_DRIVERS = {
+	'fetch-client': ONE_OPERATION,
+	'fetch-client2': ONE_OPERATION,
+	'java-cxf': ONE_OPERATION,
+	'java-retrofit': ONE_OPERATION,
+}
+
+/**
+ * The defect of a client that writes a binary part as text, unless its content type is
+ * `application/octet-stream`.
+ */
+const TEXT_PART = 'the client writes a binary part whose content type is not application/octet-stream as text'
+
+/** The defect of a client that has no way to give a binary part a filename. */
+const NO_FILENAME = 'the client has no way to give a binary part a filename'
+
+/**
  * The credentials that the security cases give a client.
  *
  * Each scheme has its own value, so a client that reads the credential of
@@ -492,6 +537,71 @@ export const CASES: ConformanceCase[] = [
 			expect(partNamed(parts, 'nullableFile')).toBeUndefined()
 		},
 	},
+	{
+		id: 'multipart-file-content-type',
+		description: 'declares the content type that the spec gives a binary part, and sends its bytes',
+		requests: [{ method: 'POST', path: '/multipart/files' }],
+		knownDefects: {
+			'fetch-client': TEXT_PART,
+			'fetch-client2': TEXT_PART,
+			'java-retrofit': TEXT_PART,
+		},
+		expectRequests(requests) {
+			const parts = multipartParts(requests[0])
+
+			/*
+			 * A binary part is a file whatever its content type. So a client must send its
+			 * bytes, and declare the content type that the spec gives it.
+			 */
+			const photo = partNamed(parts, 'photo')!
+			expect(photo.contentType).toBe('image/jpeg')
+			expect(photo.value).toBe(FILES.photo.content)
+
+			/* An array of binary parts sends one part for each file, each with the content type of the array */
+			const thumbnails = parts.filter(part => part.name === 'thumbnails')
+			expect(thumbnails.map(part => part.value)).toEqual(FILES.thumbnails.map(file => file.content))
+			expect(thumbnails.map(part => part.contentType)).toEqual(['image/png', 'image/png'])
+		},
+	},
+	{
+		id: 'multipart-file-filename',
+		description: 'declares the filename that the caller gives a binary part',
+		requests: [{ method: 'POST', path: '/multipart/files' }],
+		knownDefects: {
+			'fetch-client': TEXT_PART,
+			'fetch-client2': TEXT_PART,
+			'java-cxf': NO_FILENAME,
+			'java-retrofit': NO_FILENAME,
+		},
+		expectRequests(requests) {
+			const parts = multipartParts(requests[0])
+			expect(partNamed(parts, 'photo')!.filename).toBe(FILES.photo.filename)
+
+			const thumbnails = parts.filter(part => part.name === 'thumbnails')
+			expect(thumbnails.map(part => part.filename)).toEqual(FILES.thumbnails.map(file => file.filename))
+		},
+	},
+	{
+		id: 'multipart-file-without-filename',
+		description: 'declares no filename when the caller gives a binary part none',
+		requests: [{ method: 'POST', path: '/multipart/files' }],
+		skipDrivers: {
+			'fetch-client': 'a FormData declares the filename "blob" for a Blob that has no name',
+			'fetch-client2': 'a FormData declares the filename "blob" for a Blob that has no name',
+		},
+		knownDefects: {
+			'java-retrofit': TEXT_PART,
+		},
+		expectRequests(requests) {
+			/*
+			 * A filename is the original name of the file. A client that does not know it
+			 * must not make one up, such as the part name, because a server may store it.
+			 */
+			const photo = partNamed(multipartParts(requests[0]), 'photo')!
+			expect(photo.filename).toBeUndefined()
+			expect(photo.value).toBe(FILES.photo.content)
+		},
+	},
 
 	/*
 	 * JSON request bodies
@@ -560,6 +670,47 @@ export const CASES: ConformanceCase[] = [
 		expectRequests(requests) {
 			expect(requests[0].headers['content-type'][0]).toMatch(/^application\/octet-stream(;|$)/)
 			expect(requests[0].body).toBe(BINARY_BODY)
+		},
+	},
+	{
+		id: 'body-variant-json',
+		description: 'sends the first content of a request body with more than one content',
+		requests: [{ method: 'PUT', path: '/body/variants' }],
+		expectRequests(requests) {
+			expect(requests[0].headers['content-type'][0]).toMatch(/^application\/json(;|$)/)
+			expect(JSON.parse(requests[0].body)).toEqual(VARIANTS.json)
+		},
+	},
+	{
+		id: 'body-variant-form',
+		description: 'sends the form content of a request body with more than one content',
+		requests: [{ method: 'PUT', path: '/body/variants' }],
+		skipDrivers: ONE_OPERATION_DRIVERS,
+		expectRequests(requests) {
+			expect(requests[0].headers['content-type'][0]).toMatch(/^application\/x-www-form-urlencoded(;|$)/)
+			expect(valueOf(formPairs(requests[0]), 'title')).toBe(VARIANTS.form.title)
+		},
+	},
+	{
+		id: 'body-variant-multipart',
+		description: 'sends the multipart content of a request body with more than one content',
+		requests: [{ method: 'PUT', path: '/body/variants' }],
+		skipDrivers: ONE_OPERATION_DRIVERS,
+		expectRequests(requests) {
+			expect(requests[0].headers['content-type'][0]).toMatch(/^multipart\/form-data;\s*boundary=/)
+			const parts = multipartParts(requests[0])
+			expect(partNamed(parts, 'name')!.value).toBe(VARIANTS.multipart.name)
+			expect(partNamed(parts, 'image')!.value).toBe(VARIANTS.multipart.image)
+		},
+	},
+	{
+		id: 'body-variant-text',
+		description: 'sends the text content of a request body with more than one content',
+		requests: [{ method: 'PUT', path: '/body/variants' }],
+		skipDrivers: ONE_OPERATION_DRIVERS,
+		expectRequests(requests) {
+			expect(requests[0].headers['content-type'][0]).toMatch(/^text\/plain(;|$)/)
+			expect(requests[0].body).toBe(VARIANTS.text)
 		},
 	},
 	{
