@@ -1,5 +1,13 @@
 # @openapi-generator-plus/java-retrofit-client-generator
 
+## 4.1.1
+
+### Patch Changes
+
+- Updated dependencies [aba88a8]
+  - @openapi-generator-plus/template-utils@0.5.0
+  - @openapi-generator-plus/java-jaxrs-generator-common@4.3.0
+
 ## 4.1.0
 
 ### Minor Changes

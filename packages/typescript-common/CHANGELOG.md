@@ -1,5 +1,12 @@
 # @openapi-generator-plus/typescript-generator-common
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [aba88a8]
+  - @openapi-generator-plus/template-utils@0.5.0
+
 ## 2.2.0
 
 ### Minor Changes
