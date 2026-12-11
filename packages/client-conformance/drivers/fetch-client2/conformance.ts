@@ -21,8 +21,8 @@ const PATH_SEGMENT = 'a b/c?d#e&f+g%h:i@j'
 const QUERY_VALUE = 'a b+c&d=e%f#g'
 const TEXT_BODY = 'plain "text" body'
 const BINARY_BODY = 'binary content'
-const PHOTO = { content: 'photo content', filename: 'photo.jpg' }
-const THUMBNAILS = [{ content: 'thumbnail one', filename: 'one.png' }, { content: 'thumbnail two', filename: 'two.png' }]
+const PHOTO = 'photo content'
+const THUMBNAILS = ['thumbnail one', 'thumbnail two']
 const VARIANT_JSON = { name: 'json name' }
 const API_KEY_HEADER = 'header-key'
 const API_KEY_QUERY = 'query-key'
@@ -30,11 +30,17 @@ const BEARER_TOKEN = 'bearer-token'
 const BASIC_USERNAME = 'basic-user'
 const BASIC_PASSWORD = 'basic-secret'
 
-/** The photo and the thumbnails of the multipart file cases, each as a file with its filename. */
+/**
+ * The photo and the thumbnails of the multipart file cases, each as a string.
+ *
+ * The browser and the Node clients share this driver, and a string is the only
+ * binary value that all of them take. A string carries no filename, so the driver
+ * cannot give a part one.
+ */
 function files(): Api.MultipartFilesRequest.MultipartFormData {
 	return {
-		photo: { value: new File([PHOTO.content], PHOTO.filename) },
-		thumbnails: THUMBNAILS.map(file => ({ value: new File([file.content], file.filename) })),
+		photo: { value: PHOTO },
+		thumbnails: THUMBNAILS.map(thumbnail => ({ value: thumbnail })),
 	}
 }
 
