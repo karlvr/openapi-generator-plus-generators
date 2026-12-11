@@ -1,6 +1,7 @@
 import { CodegenServer } from '@openapi-generator-plus/types'
-import { ts, each, indent, maybe, constantName, stringLiteral, md, indentTail, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { ts, each, indent, maybe, constantName, stringLiteral, md, SKIP, Skip } from '@openapi-generator-plus/template-utils'
 import { generatedAnnotation } from '../generatedAnnotation'
+import { javadoc } from '../helpers'
 import { JavaModelContext } from '../types'
 
 /** One configured server's constant declaration, preceded by its documentation comment if it has one. */
@@ -9,10 +10,7 @@ function serverConstant(server: CodegenServer, index: number, ctx: JavaModelCont
 	const nameSource = server.vendorExtensions?.['x-name'] !== undefined ? `${String(server.vendorExtensions['x-name'])}Server` : `Server_${String(index)}`
 
 	return ts`
-${maybe(server.description, d => ts`
-/**
- * ${indentTail(md(d), ' * ')}
- */`)}
+${maybe(server.description, d => javadoc(md(d)))}
 java.lang.String ${constantName(generator, nameSource)} = ${stringLiteral(ctx.generatorContext, server.url)};
 
 `
@@ -29,10 +27,7 @@ java.lang.String ${constantName(generator, nameSource)} = ${stringLiteral(ctx.ge
 export function apiConstants(servers: CodegenServer[] | null, ctx: JavaModelContext): string {
 	const server = servers && servers.length > 0 ? servers[0] : null
 
-	const serverDoc: string | Skip = server?.description ? ts`
-/**
- * ${indentTail(md(server.description), ' * ')}
- */` : SKIP
+	const serverDoc: string | Skip = server?.description ? javadoc(md(server.description)) : SKIP
 
 	const serverConstants = each(servers, (s, i) => serverConstant(s, i, ctx), '')
 	const serverConstantsText = typeof serverConstants === 'string' ? indent(serverConstants, '\t') : ''

@@ -1,6 +1,6 @@
 import { CodegenHeader, CodegenOperation, CodegenOperationGroup, CodegenResponse } from '@openapi-generator-plus/types'
-import { ts, each, join, when, maybe, md, indent, indentTail, className, identifier, SKIP, Skip, nonDefaultResponses } from '@openapi-generator-plus/template-utils'
-import { imports, operationDocumentation, generatedAnnotation, getter } from '@openapi-generator-plus/java-jaxrs-generator-common'
+import { ts, each, join, when, maybe, md, indent, className, identifier, SKIP, Skip, nonDefaultResponses } from '@openapi-generator-plus/template-utils'
+import { imports, operationDocumentation, generatedAnnotation, getter, javadoc } from '@openapi-generator-plus/java-jaxrs-generator-common'
 import { ServerContext } from './types'
 import { responseWrapper } from './frag/responseWrapper'
 import { operationServiceVars } from './frag/operationServiceVars'
@@ -56,8 +56,8 @@ function exceptionClass(operation: CodegenOperation, response: CodegenResponse, 
 	const entityType = response.defaultContent?.nativeType
 
 	const statusLine = response.isCatchAll
-		? ' * <p>Sends the response status provided in the constructor.</p>'
-		: ` * <p>Sends a response with a ${String(response.code)} status.</p>`
+		? '<p>Sends the response status provided in the constructor.</p>'
+		: `<p>Sends a response with a ${String(response.code)} status.</p>`
 
 	const constructorParams = join([
 		when(response.isCatchAll, 'int responseCode'),
@@ -88,11 +88,12 @@ function exceptionClass(operation: CodegenOperation, response: CodegenResponse, 
 	   followed by more template content, which supplies the blank-line separator itself. */
 	const accessorsAndHook: string | Skip = combinedAccessorsAndHook ? combinedAccessorsAndHook.replace(/\n+$/, '\n') : SKIP
 
+	const documentation = javadoc(ts`
+${maybe(response.description, d => md(d))}
+${statusLine}`)
+
 	return ts`
-	/**
-	${maybe(response.description, d => ` * ${indentTail(md(d), ' * ')}`)}
-	${statusLine}
-	 */
+	${documentation}
 	${when(useLombok, () => ts`
 @lombok.Getter
 @lombok.Setter`)}

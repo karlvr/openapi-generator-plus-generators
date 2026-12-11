@@ -1,5 +1,5 @@
 import { CodegenEnumSchema, CodegenGeneratorContext } from '@openapi-generator-plus/types'
-import { ts, each, className, maybe, md, indent } from '@openapi-generator-plus/template-utils'
+import { ts, each, className, maybe, md, indent, docComment } from '@openapi-generator-plus/template-utils'
 import { schemaDocumentation } from './frag/schemaDocumentation'
 
 /**
@@ -20,9 +20,7 @@ export function modelEnumValues(generatorContext: CodegenGeneratorContext, schem
 ${maybe(schemaDocumentation(schema))}
 ${name}: {
 ${each(schema.enumValues, (v) => ts`
-${maybe(v.description, d => `	/**
-${indent(md(d), '	 * ')}
-	 */`)}
+${maybe(v.description, d => indent(docComment(md(d)), '	'))}
 	${v.name}: ${v.literalValue},`, '\n')}
 },`
 }

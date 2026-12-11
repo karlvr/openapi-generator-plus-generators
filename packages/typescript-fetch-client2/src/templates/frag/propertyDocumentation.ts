@@ -1,5 +1,5 @@
 import { CodegenGeneratorContext, CodegenParameter, CodegenProperty, isCodegenNumericSchema } from '@openapi-generator-plus/types'
-import { ts, className, md, indentTail, when, maybe, SKIP } from '@openapi-generator-plus/template-utils'
+import { ts, className, md, indentTail, when, maybe, SKIP, docComment } from '@openapi-generator-plus/template-utils'
 
 export interface PropertyDocumentationContext {
 	/** The property, or parameter, to document; both carry the fields we document. */
@@ -14,15 +14,13 @@ export function propertyDocumentation({ property, memberOf, generatorContext }: 
 	if (!showBlock) {
 		return ''
 	}
-	const minimum = numericSchema && numericSchema.minimum !== null ? ` * minimum: ${numericSchema.minimum}` : SKIP
-	const maximum = numericSchema && numericSchema.maximum !== null ? ` * maximum: ${numericSchema.maximum}` : SKIP
-	return ts`
-/**
-${maybe(property.description, d => ` * ${indentTail(`@description ${md(d)}`, ' *  ')}`)}
- * @type {${property.nativeType.serializedType}}
-${maybe(memberOf, m => ` * @memberof ${className(generatorContext.generator(), m)}`)}
+	const minimum = numericSchema && numericSchema.minimum !== null ? `minimum: ${numericSchema.minimum}` : SKIP
+	const maximum = numericSchema && numericSchema.maximum !== null ? `maximum: ${numericSchema.maximum}` : SKIP
+	return docComment(ts`
+${maybe(property.description, d => indentTail(`@description ${md(d)}`, ' '))}
+@type {${property.nativeType.serializedType}}
+${maybe(memberOf, m => `@memberof ${className(generatorContext.generator(), m)}`)}
 ${minimum}
 ${maximum}
-${when(property.deprecated, ' * @deprecated')}
- */`
+${when(property.deprecated, '@deprecated')}`)
 }

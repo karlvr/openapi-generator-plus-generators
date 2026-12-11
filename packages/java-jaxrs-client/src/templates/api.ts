@@ -1,6 +1,6 @@
 import { CodegenContent, CodegenOperation, CodegenOperationGroup, CodegenResponse } from '@openapi-generator-plus/types'
-import { ts, each, when, indent, indentTail, className, identifier, md, nonDefaultResponses, responseContentAndNone } from '@openapi-generator-plus/template-utils'
-import { imports, operationVars, operationDocumentation, generatedAnnotation } from '@openapi-generator-plus/java-jaxrs-generator-common'
+import { ts, each, when, indent, className, identifier, md, nonDefaultResponses, responseContentAndNone } from '@openapi-generator-plus/template-utils'
+import { imports, operationVars, operationDocumentation, generatedAnnotation, javadoc } from '@openapi-generator-plus/java-jaxrs-generator-common'
 import { ClientContext } from './types'
 import { bodyParam } from './frag/bodyParam'
 import { operationReturnType, responseClassBody, responseClassName, responseMembers, responseWrapper, responseWrapperClass } from './frag/responseClass'
@@ -39,10 +39,7 @@ function exceptionClassBody(name: string, response: CodegenResponse, content: Co
 
 /** A non-default response's documentation comment, at column 0 — the caller aligns it to the class declaration's column. */
 function exceptionDocumentation(response: CodegenResponse): string {
-	return ts`
-/**
- * ${indentTail(md(response.description), ' * ')}
- */`
+	return javadoc(md(response.description))
 }
 
 /** One non-default response content variant's generated exception class. */

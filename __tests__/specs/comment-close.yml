@@ -1,0 +1,169 @@
+openapi: 3.0.3
+# Every text that a generator can copy into a block comment contains `*/`, which closes a
+# block comment in Java and TypeScript. The generated code must still compile.
+info:
+  title: Comment close */ in the title
+  description: |
+    Files that match `src/**/*.ts`.
+
+    ```
+    /* a block comment */
+    ```
+  version: 1.0 */
+  contact:
+    name: Contact */
+    email: contact*/@example.com
+servers:
+  - url: https://api.example.com
+    description: The server for `/files/*/raw`
+  - url: https://test.example.com
+    description: Another server for `/files/*/raw`
+    x-name: Test
+tags:
+  - name: files
+    description: Operations on `src/**/*.ts`
+paths:
+  /files/{id}:
+    get:
+      tags:
+        - files
+      operationId: getFile
+      summary: Get a file from `/files/*/raw`
+      description: Pattern `src/**/*.ts`
+      externalDocs:
+        url: https://example.com/files/*/raw
+        description: More about `src/**/*.ts`
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id in `/files/*/raw`
+          schema:
+            type: string
+        - name: pattern
+          in: query
+          description: A pattern such as `src/**/*.ts`
+          schema:
+            type: string
+        - name: kind
+          in: query
+          description: The kind of `src/**/*.ts`
+          schema:
+            $ref: '#/components/schemas/Kind'
+        - name: X-Trace
+          in: header
+          description: A trace for `/files/*/raw`
+          schema:
+            type: string
+      responses:
+        200:
+          description: The file at `/files/*/raw`
+          headers:
+            X-Pattern:
+              description: The pattern `src/**/*.ts`
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+        404:
+          description: No file matches `src/**/*.ts`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          description: Any other response for `/files/*/raw`
+          headers:
+            X-Pattern:
+              description: The pattern `src/**/*.ts`
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      tags:
+        - files
+      operationId: putFile
+      summary: Put a file at `/files/*/raw`
+      description: |
+        Replace the file at `/files/*/raw`.
+
+        Ends with a comment close */
+      deprecated: true
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id in `/files/*/raw`
+          schema:
+            type: string
+      requestBody:
+        description: The new file for `src/**/*.ts`
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/File'
+      responses:
+        204:
+          description: Replaced the file at `/files/*/raw`
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: A key for `/files/*/raw`
+  schemas:
+    File:
+      type: object
+      description: Matches `/files/*/raw`
+      externalDocs:
+        url: https://example.com/files/*/raw
+        description: More about `/files/*/raw`
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: A path such as `src/**/*.ts`
+        size:
+          type: integer
+          description: The size of `/files/*/raw`
+          minimum: 0
+          maximum: 100
+        kind:
+          $ref: '#/components/schemas/Kind'
+        owner:
+          type: object
+          description: The owner of `/files/*/raw`
+          properties:
+            name:
+              type: string
+              description: The name of the owner of `/files/*/raw`
+        legacy:
+          type: string
+          description: A legacy value for `/files/*/raw`
+          deprecated: true
+    Kind:
+      type: string
+      description: The kind of `src/**/*.ts`
+      enum:
+        - source
+        - test
+      x-enum-descriptions:
+        - A source file such as `src/**/*.ts`
+        - A test file such as `test/**/*.ts`
+    Problem:
+      type: object
+      description: A problem with `/files/*/raw`
+      properties:
+        message:
+          type: string
+          description: The message for `/files/*/raw`
+security:
+  - apiKey: []

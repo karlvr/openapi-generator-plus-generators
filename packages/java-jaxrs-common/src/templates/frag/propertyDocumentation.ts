@@ -1,5 +1,6 @@
 import { CodegenProperty, isCodegenNumericSchema } from '@openapi-generator-plus/types'
-import { ts, md, indentTail, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { md, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { javadoc } from '../helpers'
 
 /**
  * A property's documentation comment: its description (if any) followed by
@@ -11,25 +12,19 @@ export function propertyDocumentation(property: CodegenProperty): string | Skip 
 
 	const lines: string[] = []
 	if (property.description) {
-		lines.push(`* ${indentTail(md(property.description), ' * ')}`)
+		lines.push(md(property.description))
 	}
 	if (numeric) {
 		if (numeric.minimum !== null) {
-			lines.push(`* minimum: ${numeric.minimum}`)
+			lines.push(`minimum: ${numeric.minimum}`)
 		}
 		if (numeric.maximum !== null) {
-			lines.push(`* maximum: ${numeric.maximum}`)
+			lines.push(`maximum: ${numeric.maximum}`)
 		}
 	}
 	if (lines.length === 0) {
 		return SKIP
 	}
 
-	/* The `ts` tag itself aligns continuation lines to the column of this
-	   interpolation (one space, matching the literal space before it), so the
-	   lines here must NOT be pre-indented again. */
-	return ts`
-/**
- ${lines.join('\n')}
- */`
+	return javadoc(lines.join('\n'))
 }

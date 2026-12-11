@@ -1,0 +1,126 @@
+openapi: 3.0.3
+# Every text that a generator can copy into a comment contains a `\u`. Java translates a Unicode
+# escape before it finds the comments, so `\u002a/` closes a comment and `C:\users` is a compile
+# error. The generated code must still compile.
+info:
+  title: 'Unicode escape \u0041 in the title'
+  description: |
+    Files in `C:\users\me`.
+
+    Ends with `\u002a/` and `*\u002f` and `\u000a`.
+  version: '1.0 \u002a/'
+  contact:
+    name: 'Contact \u002a/'
+    email: 'contact\u002a/@example.com'
+servers:
+  - url: https://api.example.com
+    description: 'The server for `C:\users\me` \u002a/'
+tags:
+  - name: files
+    description: 'Operations on `C:\users\me`'
+paths:
+  /files/{id}:
+    get:
+      tags:
+        - files
+      operationId: getFile
+      summary: 'Get a file from `C:\users\me` \u002a/'
+      description: 'Ends with \u002a/ and \\u0041 and \uuu0041'
+      externalDocs:
+        url: 'https://example.com/files/\u002a/raw'
+        description: 'More about `C:\users\me`'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'The id in `C:\users\me` \u002a/'
+          schema:
+            type: string
+        - name: kind
+          in: query
+          description: 'The kind of `C:\users\me`'
+          schema:
+            $ref: '#/components/schemas/Kind'
+      responses:
+        200:
+          description: 'The file at `C:\users\me` \u002a/'
+          headers:
+            X-Path:
+              description: 'The path `C:\users\me` \u002a/'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+        404:
+          description: 'No file at `C:\users\me` \u002a/'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          description: 'Any other response for `C:\users\me` \u002a/'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      tags:
+        - files
+      operationId: putFile
+      summary: 'Put a file at `C:\users\me`'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'The id in `C:\users\me`'
+          schema:
+            type: string
+      requestBody:
+        description: 'The new file for `C:\users\me` \u002a/'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/File'
+      responses:
+        204:
+          description: 'Replaced the file at `C:\users\me` \u002a/'
+components:
+  schemas:
+    File:
+      type: object
+      description: 'A file in `C:\users\me` \u002a/'
+      externalDocs:
+        url: 'https://example.com/files/\u002a/raw'
+        description: 'More about `C:\users\me`'
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: 'A path such as `C:\users\me` \u002a/'
+        size:
+          type: integer
+          description: 'The size of `C:\users\me` \u002a/'
+          minimum: 0
+          maximum: 100
+        kind:
+          $ref: '#/components/schemas/Kind'
+    Kind:
+      type: string
+      description: 'The kind of `C:\users\me` \u002a/'
+      enum:
+        - source
+        - 'C:\users'
+      x-enum-descriptions:
+        - 'A source file such as `C:\users\me` \u002a/'
+        - 'A file in `C:\users`'
+    Problem:
+      type: object
+      description: 'A problem with `C:\users\me` \u002a/'
+      properties:
+        message:
+          type: string
+          description: 'The message for `C:\users\me` \u002a/'

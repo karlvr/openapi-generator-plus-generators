@@ -1,14 +1,15 @@
 import { CodegenEnumSchema } from '@openapi-generator-plus/types'
 import * as idx from '@openapi-generator-plus/indexed-type'
-import { className, stringLiteral, md, indentTail, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { className, stringLiteral, md, SKIP, Skip } from '@openapi-generator-plus/template-utils'
 import { JavaModelContext } from './types'
+import { javadoc } from './helpers'
 
 /** An enum value's documentation comment, or SKIP if it has no description. */
 function enumValueDoc(description: string | null): string | Skip {
 	if (!description) {
 		return SKIP
 	}
-	return `/**\n * ${indentTail(md(description), ' * ')}\n */`
+	return javadoc(md(description))
 }
 
 /**

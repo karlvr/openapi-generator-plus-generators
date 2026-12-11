@@ -1,7 +1,7 @@
 import { CodegenArraySchema, CodegenContent, CodegenHeader, CodegenLogLevel, CodegenOperation, CodegenOperationGroup, CodegenResponse, CodegenSchema, CodegenSchemaType } from '@openapi-generator-plus/types'
 import * as idx from '@openapi-generator-plus/indexed-type'
 import { ts, className, identifier, indent, stringLiteral } from '@openapi-generator-plus/template-utils'
-import { getter } from '@openapi-generator-plus/java-jaxrs-generator-common'
+import { getter, inlineJavadoc } from '@openapi-generator-plus/java-jaxrs-generator-common'
 import { ClientContext } from '../types'
 import { RESPONSE_HEADERS_CLASS } from '../ResponseHeaders'
 
@@ -203,7 +203,7 @@ export function responseClassBody(name: string, members: ResponseMember[]): stri
 	const fields = members.map(member => `private final ${member.type} ${member.name};`).join('\n')
 	const parameters = members.map(member => `${member.type} ${member.name}`).join(', ')
 	const assignments = members.map(member => `this.${member.name} = ${member.name};`).join('\n')
-	const getters = members.map(member => `/** ${member.documentation} */
+	const getters = members.map(member => `${inlineJavadoc(member.documentation)}
 public ${member.type} ${member.getterName}() {
 	return this.${member.name};
 }
