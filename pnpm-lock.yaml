@@ -411,9 +411,6 @@ importers:
       '@openapi-generator-plus/generator-common':
         specifier: workspace:*
         version: link:../generator-common
-      '@openapi-generator-plus/template-utils':
-        specifier: workspace:*
-        version: link:../template-utils
       '@openapi-generator-plus/types':
         specifier: ^2.23.0
         version: 2.24.0
@@ -433,9 +430,6 @@ importers:
       '@openapi-generator-plus/generator-common':
         specifier: workspace:*
         version: link:../generator-common
-      '@openapi-generator-plus/template-utils':
-        specifier: workspace:*
-        version: link:../template-utils
       '@openapi-generator-plus/types':
         specifier: ^2.23.0
         version: 2.24.0

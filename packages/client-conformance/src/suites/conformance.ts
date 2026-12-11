@@ -542,8 +542,6 @@ export const CASES: ConformanceCase[] = [
 		description: 'declares the content type that the spec gives a binary part, and sends its bytes',
 		requests: [{ method: 'POST', path: '/multipart/files' }],
 		knownDefects: {
-			'fetch-client': TEXT_PART,
-			'fetch-client2': TEXT_PART,
 			'java-retrofit': TEXT_PART,
 		},
 		expectRequests(requests) {
@@ -568,8 +566,6 @@ export const CASES: ConformanceCase[] = [
 		description: 'declares the filename that the caller gives a binary part',
 		requests: [{ method: 'POST', path: '/multipart/files' }],
 		knownDefects: {
-			'fetch-client': TEXT_PART,
-			'fetch-client2': TEXT_PART,
 			'java-cxf': NO_FILENAME,
 			'java-retrofit': NO_FILENAME,
 		},

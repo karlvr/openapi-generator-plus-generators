@@ -89,10 +89,12 @@ const createGenerator: CodegenGeneratorConstructor = (config, context) => {
 		toNativeType: function(options) {
 			const { schemaType } = options
 			if (schemaType === CodegenSchemaType.BINARY || schemaType === CodegenSchemaType.FILE) {
-				/* We support string and Blob, which is what FormData supports. It also enables us to handle literal binary values
-				   created from strings... which is hopefully a good idea.
+				/*
+				 * A caller sends a binary value as a string, a `Blob` or a `Uint8Array`, such as a Node `Buffer`.
+				 * A `File` is a `Blob` with a name, and its name becomes the filename of a multipart part.
+				 * The client reads a binary response as a `Blob`.
 				 */
-				return new context.NativeType('string | Blob')
+				return new context.NativeType('string | Blob | Uint8Array')
 			} else {
 				return base.toNativeType(options)
 			}
@@ -124,6 +126,6 @@ function isForbiddenHeaderName(name: string): boolean {
 	].map(h => h.toLowerCase()).includes(name.toLowerCase())
 }
 
-export { FetchClientHooks, MultipartTypedPartArgs, RootContext, DocumentContext, makeApiResponseContent, ApiResponseContentOptions, defaultMultipartTypedPart, defaultPackageDependencies } from './templates'
+export { FetchClientHooks, MultipartTypedPartArgs, RootContext, DocumentContext, apiResponseContent, responseBodyType, defaultMultipartTypedPart, defaultPackageDependencies } from './templates'
 export default createGenerator
 

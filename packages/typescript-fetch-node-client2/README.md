@@ -8,13 +8,10 @@ generated code is not backwards compatible with the code of the earlier template
 
 ## Features
 
-### Uses `node-fetch`
+### Uses the standard `fetch`
 
-The generated client uses [`node-fetch`](https://www.npmjs.com/package/node-fetch), `form-data` and
-`abab`. It types a request and a response with the `RequestInit` and the `Response` of `node-fetch`.
-A binary value is a `string | Buffer`. Use
-[typescript-fetch-client2](../typescript-fetch-client2) instead for a client that uses the standard
-`fetch` types. That client also runs in a browser.
+The generated client uses the global `fetch`, `FormData`, `Blob` and `File` of Node 20 and later.
+It is the same client as [typescript-fetch-client2](../typescript-fetch-client2) makes, without the `fetch` polyfill.
 
 ### Exports one function per operation
 
@@ -48,6 +45,13 @@ configuration at one of three levels:
 The generated client calls the `fetch` function from its `Configuration`. Supply your own
 implementation for a request-scoped `fetch`. Supply one also to add a retry, a timeout or a request
 log. See [Supplying your own `fetch`](#supplying-your-own-fetch).
+
+### Sends and receives binary values
+
+A caller sends a binary value as a `string`, a `Blob` or a `Uint8Array`, such as a Node `Buffer`.
+A binary part of a multipart body declares the content type that the API gives it. To give the part
+a filename, send a `File`. `FormData` gives a part of any other binary value the filename “blob”.
+The client reads a binary response as a `Blob`.
 
 ## Limitations
 
@@ -125,11 +129,6 @@ const loggingFetch: FetchAPI = async (url, init) => {
 	return fetch(url, init)
 }
 ```
-
-> [!IMPORTANT]
-> This template types `fetch` with the `RequestInit` and the `Response` of `node-fetch`. A `fetch`
-> implementation that uses the standard DOM types does not match that signature. Use
-> [typescript-fetch-client2](../typescript-fetch-client2) if you must supply a standard `fetch`.
 
 ## Config file
 

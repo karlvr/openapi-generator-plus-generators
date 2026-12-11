@@ -2,6 +2,7 @@ import { CodegenOperation, CodegenGeneratorContext, CodegenResponse, CodegenCont
 import { ts, each, className, stringLiteral, isContentJson, isBinary, isString } from '@openapi-generator-plus/template-utils'
 import * as idx from '@openapi-generator-plus/indexed-type'
 import { AnnotatedOperation } from '../types'
+import { responseBodyType } from './apiResponseContent'
 
 /**
  * Report whether an operation that has a catch-all response can still produce an undocumented
@@ -95,12 +96,8 @@ ${each(response.headers, (h) => `		${stringLiteral(generatorContext, h.name)}?: 
 	if (content.nativeType) {
 		if (!content.schema) {
 			bodyBlock = '	/* No schema */\n	body?: undefined'
-		} else if (isContentJson(content)) {
-			bodyBlock = `	body: ${content.nativeType}`
-		} else if (isBinary(content.schema)) {
-			bodyBlock = `	body: ${content.nativeType}`
-		} else if (isString(content.schema)) {
-			bodyBlock = `	body: ${content.nativeType}`
+		} else if (isContentJson(content) || isBinary(content.schema) || isString(content.schema)) {
+			bodyBlock = `	body: ${responseBodyType(content)}`
 		} else {
 			bodyBlock = '	/* Unsupported mimeType for parsing */\n	response: Response'
 		}

@@ -199,5 +199,49 @@ export function dateToString(value: Date | string | undefined): string | undefin
 		return undefined;
 	}
 }
+
+/**
+ * Appends a binary part to a multipart form, with the content type that the API gives the part.
+ *
+ * The value is a string, a \`Blob\` or a \`Uint8Array\`, such as a Node \`Buffer\`. The part declares
+ * the name of a \`File\` as its filename. A form gives any other value the filename "blob".
+ */
+export function appendBinaryPart(form: FormData, name: string, value: string | Blob | Uint8Array, contentType: string): void {
+	const blob = new Blob([binaryContent(value)], { type: contentType });
+	const filename = fileName(value);
+	if (filename !== undefined) {
+		form.append(name, blob, filename);
+	} else {
+		form.append(name, blob);
+	}
+}
+
+/**
+ * A binary value in a form that \`fetch\` and \`Blob\` take as a body or as a part.
+ *
+ * They take a \`Uint8Array\` only on a plain \`ArrayBuffer\`, but a caller can give one on any
+ * buffer, such as a Node \`Buffer\`. So this copies the bytes of a \`Uint8Array\`.
+ */
+export function binaryContent(value: string | Blob | Uint8Array): string | Blob | ArrayBuffer {
+	if (typeof value === "string" || value instanceof Blob) {
+		return value;
+	}
+	const copy = new Uint8Array(value.byteLength);
+	copy.set(value);
+	return copy.buffer;
+}
+
+/**
+ * The name of a \`File\`, or undefined for any other value.
+ *
+ * React Native does not have a global \`File\`, so this checks for a \`Blob\` that has a name.
+ */
+function fileName(value: string | Blob | Uint8Array): string | undefined {
+	if (value instanceof Blob) {
+		const name = (value as { name?: unknown }).name;
+		return typeof name === "string" ? name : undefined;
+	}
+	return undefined;
+}
 `
 }
