@@ -1,0 +1,69 @@
+# Operations whose request body has more than one content.
+#
+# A generator that gives each content its own operation must name each operation
+# without a clash. A generator that keeps one operation must still compile.
+openapi: 3.0.3
+info:
+  title: Request body variants
+  version: '1.0'
+paths:
+  /profile:
+    put:
+      tags: [profile]
+      operationId: updateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfilePatch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileImageUpload'
+      responses:
+        '204':
+          description: Updated
+  /notes:
+    post:
+      tags: [notes]
+      operationId: createNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteForm'
+          text/plain:
+            schema:
+              type: string
+      responses:
+        '204':
+          description: Created
+components:
+  schemas:
+    UserProfilePatch:
+      type: object
+      properties:
+        name:
+          type: string
+    ProfileImageUpload:
+      type: object
+      required:
+        - image
+      properties:
+        image:
+          type: string
+          format: binary
+    Note:
+      type: object
+      properties:
+        text:
+          type: string
+    NoteForm:
+      type: object
+      properties:
+        title:
+          type: string
