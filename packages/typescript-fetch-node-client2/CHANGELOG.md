@@ -1,5 +1,15 @@
 # @openapi-generator-plus/typescript-fetch-node-client-generator
 
+## 1.2.1
+
+### Patch Changes
+
+- Updated dependencies [aba88a8]
+- Updated dependencies [1d83432]
+  - @openapi-generator-plus/template-utils@0.5.0
+  - @openapi-generator-plus/typescript-fetch-client-generator2@2.2.1
+  - @openapi-generator-plus/typescript-generator-common@2.2.1
+
 ## 1.2.0
 
 ### Minor Changes
