@@ -1,5 +1,6 @@
 import { CodegenSchema } from '@openapi-generator-plus/types'
-import { ts, md, indentTail, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { md, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { javadoc } from '../helpers'
 
 /**
  * A schema's documentation comment: its description and/or external
@@ -13,17 +14,14 @@ export function pojoDocumentation(schema: CodegenSchema): string | Skip {
 
 	const lines: string[] = []
 	if (schema.description) {
-		lines.push(` * ${indentTail(md(schema.description), ' * ')}`)
+		lines.push(md(schema.description))
 	}
 	if (schema.externalDocs) {
-		lines.push(` * <p>External documentation: ${schema.externalDocs.url}</p>`)
+		lines.push(`<p>External documentation: ${schema.externalDocs.url}</p>`)
 		if (schema.externalDocs.description) {
-			lines.push(` * ${indentTail(md(schema.externalDocs.description), ' * ')}`)
+			lines.push(md(schema.externalDocs.description))
 		}
 	}
 
-	return ts`
-/**
-${lines.join('\n')}
- */`
+	return javadoc(lines.join('\n'))
 }

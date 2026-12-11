@@ -1,5 +1,6 @@
 import { CodegenOperation } from '@openapi-generator-plus/types'
-import { ts, md, indentTail, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { md, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { javadoc } from '../helpers'
 
 /**
  * An operation's documentation comment: its summary, description and/or
@@ -13,20 +14,17 @@ export function operationDocumentation(operation: CodegenOperation): string | Sk
 
 	const lines: string[] = []
 	if (operation.summary) {
-		lines.push(` * ${indentTail(md(operation.summary), ' * ')}`)
+		lines.push(md(operation.summary))
 	}
 	if (operation.description) {
-		lines.push(` * ${indentTail(md(operation.description), ' * ')}`)
+		lines.push(md(operation.description))
 	}
 	if (operation.externalDocs) {
-		lines.push(` * <p>External documentation: ${operation.externalDocs.url}</p>`)
+		lines.push(`<p>External documentation: ${operation.externalDocs.url}</p>`)
 		if (operation.externalDocs.description) {
-			lines.push(` * ${indentTail(md(operation.externalDocs.description), ' * ')}`)
+			lines.push(md(operation.externalDocs.description))
 		}
 	}
 
-	return ts`
-/**
-${lines.join('\n')}
- */`
+	return javadoc(lines.join('\n'))
 }

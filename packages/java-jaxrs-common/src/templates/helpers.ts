@@ -1,5 +1,5 @@
 import { CodegenGenerator, CodegenHeader, CodegenNativeType, CodegenParameter, CodegenProperty, CodegenSchemaType } from '@openapi-generator-plus/types'
-import { capitalize } from '@openapi-generator-plus/template-utils'
+import { capitalize, docComment, inlineDocComment } from '@openapi-generator-plus/template-utils'
 
 /**
  * A property, parameter or response header — the three kinds of named, schema-typed
@@ -95,6 +95,41 @@ export function isNativeArray(nativeType: CodegenNativeType): boolean {
 /** `jakarta` or `javax`, according to the generator's `useJakarta` option. */
 export function javax(useJakarta: boolean): string {
 	return useJakarta ? 'jakarta' : 'javax'
+}
+
+/**
+ * Returns a Javadoc comment that contains `text`, in the format of {@link docComment}.
+ *
+ * Java translates each Unicode escape, a `\` followed by a `u`, before it finds the comments. So an
+ * escape can stand for the characters that close the comment, and a `\u` without four hexadecimal
+ * digits after it is a compile error, also in a comment. This function writes the `\` of each `\u`
+ * in `text` as `&#92;`. Javadoc renders HTML, so a reader sees the original characters.
+ *
+ * Use this, and not `docComment`, for each Java comment that contains text from the API
+ * description.
+ *
+ * @param text the text of the comment, without delimiters or line prefixes
+ */
+export function javadoc(text: string): string {
+	return docComment(escapeUnicodeEscapes(text))
+}
+
+/**
+ * Returns a Javadoc comment on one line that contains `text`, in the format of
+ * {@link inlineDocComment}. The Unicode escapes in `text` are escaped as {@link javadoc} does.
+ *
+ * Use this, and not `inlineDocComment`, for each short Java comment that contains text from the
+ * API description.
+ *
+ * @param text the text of the comment, without delimiters
+ */
+export function inlineJavadoc(text: string): string {
+	return inlineDocComment(escapeUnicodeEscapes(text))
+}
+
+/** Returns `text` with the `\` of each Unicode escape written as the HTML character reference `&#92;`. */
+function escapeUnicodeEscapes(text: string): string {
+	return text.split('\\u').join('&#92;u')
 }
 
 /** Escape `value` for use inside a Java string literal's quotes (backslash, double-quote, CR and LF). */

@@ -20,7 +20,7 @@ export {
 	parameterAnnotations,
 	beanValidationValidateParams,
 	fromString,
-	javax, getter, setter, isPrimitive, JAVA_PRIMITIVE_TYPES,
+	javax, getter, setter, isPrimitive, JAVA_PRIMITIVE_TYPES, javadoc, inlineJavadoc,
 	generatedAnnotation,
 	cxfMultipartTemplates,
 	multipartPartCanBeNull, NO_MULTIPART_MESSAGE,

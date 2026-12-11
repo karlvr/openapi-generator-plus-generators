@@ -26,7 +26,7 @@ export { operationVars, OperationVarsOptions, OperationVarsResult, BodyParamRend
 export { parameterAnnotations } from './frag/parameterAnnotations'
 export { beanValidationValidateParams } from './frag/beanValidationValidateParams'
 export { fromString } from './util/fromString'
-export { javax, getter, setter, isNativeArray, isPrimitive, isPrimitiveBool, JAVA_PRIMITIVE_TYPES, escapeString } from './helpers'
+export { javax, getter, setter, isNativeArray, isPrimitive, isPrimitiveBool, JAVA_PRIMITIVE_TYPES, escapeString, javadoc, inlineJavadoc } from './helpers'
 export { generatedAnnotation } from './generatedAnnotation'
 export { apiConstants } from './client/apiConstants'
 export { clientPojoPropertyAnnotations } from './client/pojoPropertyAnnotations'

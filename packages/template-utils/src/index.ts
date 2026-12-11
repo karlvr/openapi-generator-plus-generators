@@ -1,6 +1,7 @@
 export * from './tagged'
 export * from './emit'
 export * from './case'
+export * from './comment'
 export * from './literals'
 export * from './markdown'
 export * from './predicates'
