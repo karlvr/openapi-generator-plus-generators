@@ -86,7 +86,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
-          key: maven-${{ runner.os }}-${{ hashFiles('packages/*/src/templates/pom.ts') }}
+          key: maven-${{ runner.os }}-${{ hashFiles('packages/*/src/templates/pom.ts', 'packages/server-conformance/src/drivers.ts') }}
           restore-keys: |
             maven-${{ runner.os }}-
       # https://pnpm.io/continuous-integration
