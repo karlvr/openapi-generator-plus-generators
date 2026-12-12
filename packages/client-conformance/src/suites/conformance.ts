@@ -216,10 +216,6 @@ export const CASES: ConformanceCase[] = [
 		id: 'query-arrays-delimited',
 		description: 'writes an array in the pipe and space delimited styles',
 		requests: [{ method: 'GET', path: '/query/arrays' }],
-		knownDefects: {
-			'java-cxf': 'the client declares a plain List, so JAX-RS repeats the parameter instead of joining it',
-			'java-retrofit': 'the client declares a plain List, so Retrofit repeats the parameter instead of joining it',
-		},
 		expectRequests(requests) {
 			const pairs = queryPairs(requests[0])
 			expect(valueOf(pairs, 'pipe')).toBe('a|b')
@@ -286,10 +282,6 @@ export const CASES: ConformanceCase[] = [
 		id: 'query-headers-values',
 		description: 'writes a header parameter, and joins a header array with a comma',
 		requests: [{ method: 'GET', path: '/query/headers' }],
-		knownDefects: {
-			'java-cxf': 'the client declares a plain List as a header, so JAX-RS writes its toString()',
-			'java-retrofit': 'the client declares a plain List as a header, so Retrofit repeats the header instead of joining it',
-		},
 		expectRequests(requests) {
 			expect(requests[0].headers['x-text']).toEqual(['hello'])
 			expect(requests[0].headers['x-numbers']).toEqual(['1,2'])

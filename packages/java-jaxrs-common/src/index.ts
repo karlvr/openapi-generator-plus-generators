@@ -1,4 +1,4 @@
-import { CodegenSchemaType, CodegenConfig, CodegenGeneratorContext, CodegenDocument, CodegenGenerator, isCodegenObjectSchema, isCodegenEnumSchema, CodegenNativeType, CodegenProperty, CodegenAllOfStrategy, CodegenAnyOfStrategy, CodegenOneOfStrategy, CodegenLogLevel, isCodegenInterfaceSchema, isCodegenWrapperSchema, CodegenSchema, CodegenSchemaPurpose, CodegenEncodingStyle, CodegenParameter, CodegenHeader } from '@openapi-generator-plus/types'
+import { CodegenSchemaType, CodegenConfig, CodegenGeneratorContext, CodegenDocument, CodegenGenerator, isCodegenObjectSchema, isCodegenEnumSchema, CodegenNativeType, CodegenProperty, CodegenAllOfStrategy, CodegenAnyOfStrategy, CodegenOneOfStrategy, CodegenLogLevel, isCodegenInterfaceSchema, isCodegenWrapperSchema, CodegenSchema, CodegenSchemaPurpose, CodegenParameter, CodegenHeader } from '@openapi-generator-plus/types'
 import { CodegenOptionsJava } from './types'
 import path from 'path'
 import { existsSync } from 'fs'
@@ -6,7 +6,7 @@ import { emit as emitTemplate } from '@openapi-generator-plus/template-utils'
 import { javaLikeGenerator, ConstantStyle, options as javaLikeOptions, JavaLikeContext, EnumMemberStyle } from '@openapi-generator-plus/java-like-generator-helper'
 import { capitalize, commonGenerator, configBoolean, configNumber, configObject, configString, configStringArray, debugStringify, nullableConfigString } from '@openapi-generator-plus/generator-common'
 import * as idx from '@openapi-generator-plus/indexed-type'
-import { javaJaxrsCommonTemplates, JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, JavaModelContext, RootContext, pojo, enumTemplate, interfaceTemplate, wrapper, validationRequest, validationResponse, noExplodeCollection, noExplodeList, noExplodeSet, noExplodeCollectionParamConverterProvider, javaTimeParamConverterProvider, escapeString, JAVA_PRIMITIVE_TYPES } from './templates'
+import { javaJaxrsCommonTemplates, JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, JavaModelContext, RootContext, pojo, enumTemplate, interfaceTemplate, wrapper, validationRequest, validationResponse, noExplodeCollection, noExplodeList, noExplodeSet, delimiter, noExplodeCollectionParamConverterProvider, javaTimeParamConverterProvider, isJoinedEncoding, escapeString, JAVA_PRIMITIVE_TYPES } from './templates'
 
 export { CodegenOptionsJava, MavenOptions } from './types'
 export { JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, JavaModelContext, RootContext, InjectParams, javaJaxrsCommonTemplates } from './templates'
@@ -18,6 +18,7 @@ export {
 	operationDocumentation,
 	operationVars, OperationVarsOptions, OperationVarsResult, BodyParamRenderer,
 	parameterAnnotations,
+	delimiterAnnotation,
 	beanValidationValidateParams,
 	fromString,
 	javax, getter, setter, isPrimitive, JAVA_PRIMITIVE_TYPES, javadoc, inlineJavadoc,
@@ -429,7 +430,7 @@ export default function createGenerator(config: CodegenConfig, context: JavaGene
 						literalType: () => 'java.util.LinkedHashSet',
 						concreteType: (nativeType) => `java.util.LinkedHashSet<${(nativeType.componentType || nativeType).nativeType}>`,
 					})
-				} else if (options.encoding && options.encoding.style === CodegenEncodingStyle.FORM && !options.encoding.explode) {
+				} else if (isJoinedEncoding(options.encoding)) {
 					return new context.TransformingNativeType(componentNativeType, {
 						default: (nativeType) => `${generatorOptions.supportPackage}.NoExplodeSet<${(nativeType.componentType || nativeType).nativeType}>`,
 						literalType: () => '${generatorOptions.supportPackage}.NoExplodeSet',
@@ -442,7 +443,7 @@ export default function createGenerator(config: CodegenConfig, context: JavaGene
 						concreteType: (nativeType) => `java.util.HashSet<${(nativeType.componentType || nativeType).nativeType}>`,
 					})
 				}
-			} else if (options.encoding && options.encoding.style === CodegenEncodingStyle.FORM && !options.encoding.explode) {
+			} else if (isJoinedEncoding(options.encoding)) {
 				return new context.TransformingNativeType(componentNativeType, {
 					default: (nativeType) => `${generatorOptions.supportPackage}.NoExplodeList<${(nativeType.componentType || nativeType).nativeType}>`,
 					literalType: () => '${generatorOptions.supportPackage}.NoExplodeList',
@@ -662,6 +663,7 @@ export default function createGenerator(config: CodegenConfig, context: JavaGene
 			await emitTemplate(noExplodeCollection(modelCtx.root), path.join(outputPath, relativeSourceOutputPath, supportPackagePath, 'NoExplodeCollection.java'), true)
 			await emitTemplate(noExplodeList(modelCtx.root), path.join(outputPath, relativeSourceOutputPath, supportPackagePath, 'NoExplodeList.java'), true)
 			await emitTemplate(noExplodeSet(modelCtx.root), path.join(outputPath, relativeSourceOutputPath, supportPackagePath, 'NoExplodeSet.java'), true)
+			await emitTemplate(delimiter(modelCtx.root), path.join(outputPath, relativeSourceOutputPath, supportPackagePath, 'Delimiter.java'), true)
 
 			const providerPackagePath = generatorOptions.apiProviderPackage ? packageToPath(generatorOptions.apiProviderPackage) : undefined
 			if (providerPackagePath) {

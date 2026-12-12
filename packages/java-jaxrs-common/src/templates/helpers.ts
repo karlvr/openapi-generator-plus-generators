@@ -1,4 +1,4 @@
-import { CodegenGenerator, CodegenHeader, CodegenNativeType, CodegenParameter, CodegenProperty, CodegenSchemaType } from '@openapi-generator-plus/types'
+import { CodegenEncodingStyle, CodegenGenerator, CodegenHeader, CodegenNativeType, CodegenParameter, CodegenParameterEncoding, CodegenProperty, CodegenSchemaType } from '@openapi-generator-plus/types'
 import { capitalize, docComment, inlineDocComment } from '@openapi-generator-plus/template-utils'
 
 /**
@@ -144,4 +144,38 @@ export function escapeString(value: string | number | boolean): string {
 	result = result.replace(/\r/g, '\\r')
 	result = result.replace(/\n/g, '\\n')
 	return result
+}
+
+/**
+ * Returns true when an array parameter with `encoding` has all its items in one value, with a
+ * delimiter between them. Such a parameter has a `NoExplodeList` or a `NoExplodeSet` type.
+ */
+export function isJoinedEncoding(encoding: CodegenParameterEncoding | undefined): boolean {
+	if (!encoding || encoding.explode) {
+		return false
+	}
+	switch (encoding.style) {
+		case CodegenEncodingStyle.FORM:
+		case CodegenEncodingStyle.SIMPLE:
+		case CodegenEncodingStyle.PIPE_DELIMITED:
+		case CodegenEncodingStyle.SPACE_DELIMITED:
+			return true
+		default:
+			return false
+	}
+}
+
+/**
+ * The text between the items of a parameter with a joined encoding, when it is not a comma.
+ * Returns undefined for a comma, which needs no `Delimiter` annotation.
+ */
+export function encodingDelimiter(encoding: CodegenParameterEncoding): string | undefined {
+	switch (encoding.style) {
+		case CodegenEncodingStyle.PIPE_DELIMITED:
+			return '|'
+		case CodegenEncodingStyle.SPACE_DELIMITED:
+			return ' '
+		default:
+			return undefined
+	}
 }

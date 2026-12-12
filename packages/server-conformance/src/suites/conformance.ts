@@ -242,7 +242,6 @@ export const CASES: ServerConformanceCase[] = [
 		expectCalls: calls => {
 			expect(pick(received(calls), ['pipe', 'space'])).toEqual({ pipe: ['e', 'f'], space: ['g', 'h'] })
 		},
-		knownDefects: { 'jaxrs-server': 'the server does not split a pipe or a space delimited query parameter' },
 	},
 	{
 		id: 'query-object-deep',
@@ -285,7 +284,6 @@ export const CASES: ServerConformanceCase[] = [
 		expectCalls: calls => {
 			expect(pick(received(calls), ['X-Numbers'])).toEqual({ 'X-Numbers': [1, 2] })
 		},
-		knownDefects: { 'jaxrs-server': 'the server does not split an array header parameter' },
 	},
 	{
 		id: 'query-cookies',

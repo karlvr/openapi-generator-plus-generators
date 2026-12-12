@@ -51,8 +51,8 @@ public class ConformanceServer extends ServerConformanceHarness {
 			java.util.Map<String, Object> received = received();
 			put(received, "formExplode", params.getFormExplode());
 			put(received, "formNoExplode", params.getFormNoExplode() != null ? params.getFormNoExplode().getContents() : null);
-			put(received, "pipe", params.getPipe());
-			put(received, "space", params.getSpace());
+			put(received, "pipe", params.getPipe() != null ? params.getPipe().getContents() : null);
+			put(received, "space", params.getSpace() != null ? params.getSpace().getContents() : null);
 			put(received, "dateTimes", params.getDateTimes());
 			record("queryArrays", received);
 		}
@@ -70,7 +70,7 @@ public class ConformanceServer extends ServerConformanceHarness {
 		public void queryHeaders(com.example.params.QueryHeadersParams params) {
 			java.util.Map<String, Object> received = received();
 			put(received, "X-Text", params.getXText());
-			put(received, "X-Numbers", params.getXNumbers());
+			put(received, "X-Numbers", params.getXNumbers() != null ? params.getXNumbers().getContents() : null);
 			record("queryHeaders", received);
 		}
 
