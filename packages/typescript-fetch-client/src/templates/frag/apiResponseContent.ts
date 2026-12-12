@@ -40,40 +40,31 @@ export function canParseContent(content: CodegenContent): boolean {
 }
 
 /**
- * The environment-specific parts of the response-content branch. Everything
- * else about the branch is shared between generators.
+ * The type of the value that this client reads from a response body with this content.
+ *
+ * The client reads a binary body as a `Blob`, which is not the type that a caller sends as a
+ * binary value. Use this for the type of a response, so that it agrees with
+ * {@link apiResponseContent}.
  */
-export interface ApiResponseContentOptions {
-	/** Expression that reads a binary response body, e.g. `response.blob()`. */
-	binaryBody: string
+export function responseBodyType(content: CodegenContent): string {
+	return responseBodyHandling(content) === 'binary' ? 'Blob' : `${content.nativeType}`
 }
 
 /**
- * Build a renderer for the body of a documented (default) response's content
- * branch — what runs inside `if (mimeType === ...)` for each content type a
- * response declares. Use this to make an environment-specific variant by
- * supplying the expression that reads a binary body; the rest of the logic is
- * shared.
+ * The body of a documented (default) response's content branch: what runs inside
+ * `if (mimeType === ...)` for each content type that a response declares.
  */
-export function makeApiResponseContent(options: ApiResponseContentOptions): (content: CodegenContent) => string {
-	const { binaryBody } = options
-	return function apiResponseContent(content: CodegenContent): string {
-		switch (responseBodyHandling(content)) {
-			case 'none':
-				return 'return response; /* No schema */'
-			case 'json':
-				return 'return response.json() as any;'
-			case 'binary':
-				return `return ${binaryBody};`
-			case 'text':
-				return 'return response.text();'
-			case 'unsupported':
-				return 'return response; /* Unsupported mimeType */'
-		}
+export function apiResponseContent(content: CodegenContent): string {
+	switch (responseBodyHandling(content)) {
+		case 'none':
+			return 'return response; /* No schema */'
+		case 'json':
+			return 'return response.json() as any;'
+		case 'binary':
+			return 'return response.blob();'
+		case 'text':
+			return 'return response.text();'
+		case 'unsupported':
+			return 'return response; /* Unsupported mimeType */'
 	}
 }
-
-/**
- * The browser-flavoured default: binary bodies are read as a Blob.
- */
-export const apiResponseContent = makeApiResponseContent({ binaryBody: 'response.blob()' })

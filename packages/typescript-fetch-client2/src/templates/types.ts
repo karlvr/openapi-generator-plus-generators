@@ -65,10 +65,10 @@ export interface FetchClient2Hooks {
 	 */
 	defaultFetch?: (ctx: RootContext) => string
 	/**
-	 * Override for a multipart part that declares a content type.
+	 * Override for a multipart part that declares a content type and is not binary, such as a JSON part.
 	 *
-	 * Each multipart implementation attaches a content type in its own way, and
-	 * some cannot take a `Blob` at all.
+	 * The default wraps the value in a `Blob` with the content type. Use this for a `FormData` that
+	 * cannot take a `Blob`. A binary part does not use this hook, because the runtime writes it.
 	 */
 	multipartTypedPart?: (args: MultipartTypedPartArgs) => string
 }

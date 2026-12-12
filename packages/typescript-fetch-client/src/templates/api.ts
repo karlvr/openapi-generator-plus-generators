@@ -1,5 +1,5 @@
 import { CodegenArraySchema, CodegenGeneratorContext, CodegenObjectSchema, CodegenOperation, CodegenOperationGroup, CodegenParameter, CodegenRequestBody, CodegenResponse, CodegenContent, CodegenSecurityScheme, CodegenAuthScope } from '@openapi-generator-plus/types'
-import { ts, each, identifier, className, stringLiteral, capitalize, isContentJson, isContentMultipart, isContentMultipartFormData, isContentFormUrlEncoded, isArray, allProperties, SKIP, Skip, when, maybe, indent } from '@openapi-generator-plus/template-utils'
+import { ts, each, identifier, className, stringLiteral, capitalize, isContentJson, isContentMultipart, isContentMultipartFormData, isContentFormUrlEncoded, isArray, isBinary, allProperties, SKIP, Skip, when, maybe, indent } from '@openapi-generator-plus/template-utils'
 import * as idx from '@openapi-generator-plus/indexed-type'
 import { header } from './header'
 import { parameter as renderParameter } from './frag/parameter'
@@ -7,7 +7,7 @@ import { validateParameter } from './frag/validateParameter'
 import { requestParameter, isPresentCondition } from './frag/requestParameter'
 import { multipartProperty, multipartPartCanBeNull } from './frag/multipartProperty'
 import { operationDocumentation } from './frag/operationDocumentation'
-import { apiResponseContent as defaultApiResponseContent, canParseContent } from './frag/apiResponseContent'
+import { apiResponseContent as defaultApiResponseContent, canParseContent, responseBodyType } from './frag/apiResponseContent'
 import { DateApproach, acceptMediaTypes } from '@openapi-generator-plus/typescript-generator-common'
 import { DocumentContext, FetchClientHooks } from './types'
 
@@ -25,7 +25,7 @@ export function api(generatorContext: CodegenGeneratorContext, ctx: DocumentCont
 ${header(ctx)}
 
 import { Configuration } from "./configuration";
-import { BASE_PATH, COLLECTION_FORMATS, encodeURIPathSegment, FetchAPI, FetchArgs, BaseAPI, RequiredError, defaultFetch } from "./runtime";
+import { BASE_PATH, COLLECTION_FORMATS, encodeURIPathSegment, FetchAPI, FetchArgs, BaseAPI, RequiredError, defaultFetch, appendBinaryPart, binaryContent } from "./runtime";
 import { ${ctx.apiNamespace} } from "./models";
 ${when(ctx.dateApproach === DateApproach.BlindDate,
 	'import { LocalDateString, LocalTimeString, LocalDateTimeString, OffsetDateTimeString } from \'blind-date\';')}
@@ -140,11 +140,17 @@ function argumentList(generatorContext: CodegenGeneratorContext, op: CodegenOper
 	return `${each(op.parameters, (p) => `${identifier(gen, p.name)}, `)}${requestBodyArg}`
 }
 
+/** The type that an operation resolves with, or null when its default response has no content type. */
+function returnType(op: CodegenOperation): string | null {
+	const content = op.defaultResponse?.defaultContent
+	return content?.nativeType ? responseBodyType(content) : null
+}
+
 function renderInterfaceMethod(generatorContext: CodegenGeneratorContext, op: CodegenOperation): string {
 	const gen = generatorContext.generator()
 	return ts`
 ${operationDocumentation(generatorContext, op)}
-${identifier(gen, op.name)}(${each(op.parameters, (p) => `${identifier(gen, p.name)}: ${p.nativeType}${p.required ? '' : ' | undefined'}, `)}${op.requestBody?.nativeType ? `${identifier(gen, op.requestBody.name)}: ${op.requestBody.nativeType}${op.requestBody.required ? '' : ' | undefined'}, ` : ''}options?: RequestInit): Promise<${op.returnNativeType ?? '{}'}>;
+${identifier(gen, op.name)}(${each(op.parameters, (p) => `${identifier(gen, p.name)}: ${p.nativeType}${p.required ? '' : ' | undefined'}, `)}${op.requestBody?.nativeType ? `${identifier(gen, op.requestBody.name)}: ${op.requestBody.nativeType}${op.requestBody.required ? '' : ' | undefined'}, ` : ''}options?: RequestInit): Promise<${returnType(op) ?? '{}'}>;
 `
 }
 
@@ -220,7 +226,7 @@ function renderFpMethod(generatorContext: CodegenGeneratorContext, ctx: Document
 
 	return ts`
 ${operationDocumentation(generatorContext, op)}
-${identifier(gen, op.name)}(${parameterList(generatorContext, op)}options?: RequestInit): (fetch?: FetchAPI, basePath?: string) => Promise<${op.returnNativeType?.serializedType ? op.returnNativeType : 'Response'}> {
+${identifier(gen, op.name)}(${parameterList(generatorContext, op)}options?: RequestInit): (fetch?: FetchAPI, basePath?: string) => Promise<${op.returnNativeType?.serializedType ? returnType(op) ?? 'Response' : 'Response'}> {
 	const localVarFetchArgs = ${groupName}ApiFetchParamCreator(configuration).${identifier(gen, op.name)}(${argumentList(generatorContext, op)}options);
 	return (fetch: FetchAPI = defaultFetch, basePath: string = BASE_PATH) => {
 		return fetch(basePath + localVarFetchArgs.url, localVarFetchArgs.options).then((response) => {
@@ -411,6 +417,8 @@ if (${present}) {
 }`
 }, '\n')}
 localVarRequestOptions.body = localVarFormData;`
+	} else if (dc.schema && isBinary(dc.schema)) {
+		inner = `localVarRequestOptions.body = binaryContent(${id});`
 	} else {
 		inner = `localVarRequestOptions.body = ${id};`
 	}

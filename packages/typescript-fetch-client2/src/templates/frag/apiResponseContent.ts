@@ -49,12 +49,14 @@ export function canParseContent(content: CodegenContent): boolean {
 }
 
 /**
- * The environment-specific parts of the response-content branch. Everything
- * else about the branch is shared between generators.
+ * The type of the body that this client reads from a response with this content.
+ *
+ * The client reads a binary body as a `Blob`, which is not the type that a caller sends as a
+ * binary value. Use this for the type of a response body, so that it agrees with
+ * {@link apiResponseContent}.
  */
-export interface ApiResponseContentOptions {
-	/** Expression that reads a binary response body, e.g. `await response.blob()`. */
-	binaryBody: string
+export function responseBodyType(content: CodegenContent): string {
+	return responseBodyHandling(content) === 'binary' ? 'Blob' : `${content.nativeType}`
 }
 
 /**
@@ -73,14 +75,14 @@ ${each(headers, (h: CodegenHeader) => {
 }
 
 /** The response object's body line for one content, indented to sit inside the object literal. */
-function responseBody(content: CodegenContent, binaryBody: string): string {
+function responseBody(content: CodegenContent): string {
 	switch (responseBodyHandling(content)) {
 		case 'none':
 			return '\t/* No schema */'
 		case 'json':
 			return `\tbody: await response.json() as ${content.nativeType},`
 		case 'binary':
-			return `\tbody: ${binaryBody},`
+			return '\tbody: await response.blob(),'
 		case 'text':
 			return '\tbody: await response.text(),'
 		case 'unsupported':
@@ -89,36 +91,26 @@ function responseBody(content: CodegenContent, binaryBody: string): string {
 }
 
 /**
- * Build a renderer for the response-content branch — what runs inside
- * `if (mimeType === ...)` for each documented content type. Use this to make
- * an environment-specific variant by supplying the parts that differ; the
- * branch structure itself stays shared.
+ * The response-content branch: what runs inside `if (mimeType === ...)` for each documented
+ * content type.
  */
-export function makeApiResponseContent(options: ApiResponseContentOptions): (args: ApiResponseContentArgs) => string {
-	const { binaryBody } = options
-	return function apiResponseContent({ content, response, dateApproach, generatorContext }: ApiResponseContentArgs): string {
-		const headersBlock = responseHeaders(response, dateApproach, generatorContext)
+export function apiResponseContent({ content, response, dateApproach, generatorContext }: ApiResponseContentArgs): string {
+	const headersBlock = responseHeaders(response, dateApproach, generatorContext)
 
-		if (!content) {
-			return ts`
+	if (!content) {
+		return ts`
 return {
 	status: response.status,
 	/* No content */
 ${headersBlock}
 }`
-		}
+	}
 
-		return ts`
+	return ts`
 return {
 	status: response.status,
 	contentType: ${stringLiteral(generatorContext, content.mediaType.mimeType)},
-${responseBody(content, binaryBody)}
+${responseBody(content)}
 ${headersBlock}
 }`
-	}
 }
-
-/**
- * The browser-flavoured default: binary bodies are read as a Blob.
- */
-export const apiResponseContent = makeApiResponseContent({ binaryBody: 'await response.blob()' })

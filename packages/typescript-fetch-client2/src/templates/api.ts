@@ -1,5 +1,5 @@
 import { CodegenArraySchema, CodegenGeneratorContext, CodegenObjectSchema, CodegenOperationGroup, CodegenParameter, CodegenRequestBody, CodegenResponse, CodegenContent } from '@openapi-generator-plus/types'
-import { ts, each, identifier, className, stringLiteral, isContentJson, isContentMultipart, isContentMultipartFormData, isContentFormUrlEncoded, isArray, allProperties, SKIP, Skip, when, maybe, indent } from '@openapi-generator-plus/template-utils'
+import { ts, each, identifier, className, stringLiteral, isContentJson, isContentMultipart, isContentMultipartFormData, isContentFormUrlEncoded, isArray, isBinary, allProperties, SKIP, Skip, when, maybe, indent } from '@openapi-generator-plus/template-utils'
 import * as idx from '@openapi-generator-plus/indexed-type'
 import { header } from './header'
 import { parameter as renderParameter } from './frag/parameter'
@@ -35,7 +35,7 @@ export function api(generatorContext: CodegenGeneratorContext, ctx: ApiTemplateC
 ${header(ctx)}
 
 import { Configuration, getDefaultConfiguration } from "../configuration${ext}";
-import { COLLECTION_FORMATS, encodeURIPathSegment, RequiredError, dateToString } from "../runtime${ext}";
+import { COLLECTION_FORMATS, encodeURIPathSegment, RequiredError, dateToString, appendBinaryPart, binaryContent } from "../runtime${ext}";
 import type { FetchArgs, UnauthorizedResponse, UndocumentedResponse, FetchErrorResponse } from "../runtime${ext}";
 import { Api } from "../models${ext}";
 ${when(ctx.dateApproach === 'blind-date',
@@ -333,6 +333,8 @@ if (${present}) {
 }`
 }, '\n')}
 localVarRequestOptions.body = localVarFormData;`
+	} else if (dc.schema && isBinary(dc.schema)) {
+		inner = `localVarRequestOptions.body = binaryContent(${id});`
 	} else {
 		inner = `localVarRequestOptions.body = ${id};`
 	}

@@ -1,4 +1,6 @@
 import {
+	CodegenArraySchema,
+	CodegenContentPropertyEncoding,
 	CodegenSchema,
 	CodegenSchemaUsage,
 	CodegenSchemaType,
@@ -79,6 +81,18 @@ export function isContentMultipartFormData(content: CodegenContent): boolean {
 /** Whether the content is form-url-encoded. */
 export function isContentFormUrlEncoded(content: CodegenContent): boolean {
 	return !!content && content.mediaType.mimeType === 'application/x-www-form-urlencoded'
+}
+
+/**
+ * Returns true when the value of a multipart part is binary, whatever the content type of the part.
+ *
+ * A binary part is a file. So a client sends its bytes, and declares the content type that the
+ * encoding gives it. For an array of parts, this looks at the type of each item.
+ */
+export function isBinaryPart(encoding: CodegenContentPropertyEncoding): boolean {
+	const value = encoding.valueProperty ?? encoding.property
+	const schema = isArray(value) ? (value.schema as CodegenArraySchema).component.schema : value.schema
+	return isBinary(schema) || isFile(schema)
 }
 
 /** Re-exported from @openapi-generator-plus/types so templates have one place to look. */

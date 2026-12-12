@@ -64,6 +64,13 @@ The `dateApproach` config file property sets how the generated client represents
 a date-time. Use the native `Date`, use a `string`, or use the
 [`blind-date`](https://npmjs.com/blind-date) library.
 
+### Sends and receives binary values
+
+A caller sends a binary value as a `string`, a `Blob` or a `Uint8Array`, such as a Node `Buffer`.
+A binary part of a multipart body declares the content type that the API gives it. To give the part
+a filename, send a `File`. `FormData` gives a part of any other binary value the filename “blob”.
+The client reads a binary response as a `Blob`.
+
 ## Limitations
 
 The [client conformance suite](../client-conformance) records these gaps.
