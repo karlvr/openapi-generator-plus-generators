@@ -4,12 +4,13 @@ import {
 	CodegenHeader,
 	CodegenOperation,
 	CodegenOperationGroup,
+	CodegenParameter,
 	CodegenResponse,
 } from '@openapi-generator-plus/types'
 import * as idx from '@openapi-generator-plus/indexed-type'
 import { className, identifier, indent, isArray, isContentMultipart, singular, capitalize, stringLiteral, SKIP } from '@openapi-generator-plus/template-utils'
 import {
-	InjectParams, imports, generatedAnnotation, javax, getter, setter, fromString,
+	InjectParams, imports, generatedAnnotation, javax, getter, setter, fromString, isPrimitive,
 	operationVars, operationDocumentation, beanValidationValidateParams,
 } from '@openapi-generator-plus/java-jaxrs-generator-common'
 import { ServerContext } from './types'
@@ -113,6 +114,27 @@ function catchBlock(operation: CodegenOperation, group: CodegenOperationGroup, r
 	return `\t\t} catch (${ctx.root.apiServicePackage}.${groupName}ApiService.${exceptionName} __e) {\n${body}\n`
 }
 
+/**
+ * The checks that a request gives each parameter that `operation` requires. JAX-RS does not
+ * check them itself.
+ *
+ * A path parameter is always present, because the path does not match without it. A parameter
+ * with a primitive type cannot be null, so JAX-RS gives it its default value, and the check
+ * cannot tell that it is missing.
+ */
+function requiredParameterChecks(operation: CodegenOperation, ctx: ServerContext): string {
+	const generator = ctx.generatorContext.generator()
+	const parameters = operation.parameters ? idx.allValues(operation.parameters) : []
+	const checked = parameters.filter((parameter: CodegenParameter) => parameter.required && !parameter.isPathParam && !isPrimitive(parameter))
+	return checked.map(parameter => {
+		const value = operation.useParamsClasses
+			? `params.${getter(parameter, generator, ctx.root.useLombok)}()`
+			: identifier(generator, parameter.name)
+		const response = indent(ctx.templates.requestParameterMissing(operation, parameter, ctx), '\t')
+		return indent(`if (${value} == null) {\n${response}\n}\n`, '\t\t\t')
+	}).join('')
+}
+
 /** One operation's JAX-RS implementation method, delegating to the API service. */
 function operationMethod(operation: CodegenOperation, group: CodegenOperationGroup, ctx: ServerContext): string {
 	const jx = javax(ctx.root.useJakarta)
@@ -136,6 +158,7 @@ function operationMethod(operation: CodegenOperation, group: CodegenOperationGro
 		+ multipartParsing(operation, ctx)
 		+ responseBuilderDecl(defaultResponse, ctx)
 		+ '\t\ttry {\n'
+		+ requiredParameterChecks(operation, ctx)
 		+ beanValidationText
 		+ tryDelegateCall(operation, args, ctx) + '\n'
 		+ catchBlocksText
