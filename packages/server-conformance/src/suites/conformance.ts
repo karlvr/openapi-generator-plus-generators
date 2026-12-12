@@ -173,7 +173,6 @@ export const CASES: ServerConformanceCase[] = [
 		expectCalls: calls => {
 			expect(withInstants(received(calls), ['when'])).toEqual({ when: WHEN, day: DAY })
 		},
-		knownDefects: { 'jaxrs-server': 'the server cannot convert a date-time or a date parameter' },
 	},
 	{
 		id: 'query-scalars-absent',
@@ -222,7 +221,6 @@ export const CASES: ServerConformanceCase[] = [
 		expectCalls: calls => {
 			expect(pick(received(calls), ['formNoExplode'])).toEqual({ formNoExplode: ['c', 'd'] })
 		},
-		knownDefects: { 'jaxrs-server': 'the server converts each item to the type of the collection, not the type of the item' },
 	},
 	{
 		id: 'query-array-absent',

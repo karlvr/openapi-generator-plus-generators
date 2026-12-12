@@ -32,38 +32,54 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 	@SuppressWarnings("unchecked")
 	@java.lang.Override
 	public <T> ${jx}.ws.rs.ext.ParamConverter<T> getConverter(java.lang.Class<T> rawType, java.lang.reflect.Type genericType, java.lang.annotation.Annotation[] annotations) {
-		if (rawType == ${support}.NoExplodeList.class || rawType == ${support}.NoExplodeSet.class) {
-			return (${jx}.ws.rs.ext.ParamConverter<T>) new ${jx}.ws.rs.ext.ParamConverter<${support}.NoExplodeCollection<?>>() {
-
-				@java.lang.Override
-				public ${support}.NoExplodeCollection<?> fromString(java.lang.String value) {
-					java.lang.String[] values = value.split(",");
-					${support}.NoExplodeCollection<T> result;
-					try {
-						result = (${support}.NoExplodeCollection<T>) rawType.getDeclaredConstructor().newInstance();
-					} catch (java.lang.InstantiationException | java.lang.IllegalAccessException | java.lang.IllegalArgumentException | java.lang.NoSuchMethodException | java.lang.SecurityException e) {
-						throw new java.lang.IllegalStateException(e);
-					} catch (java.lang.reflect.InvocationTargetException e) {
-						throw new java.lang.IllegalStateException(e.getCause());
-					}
-					result.addAll(java.util.stream.Stream.of(values).map(string -> {
-						return convertFromString(string, rawType);
-					}).collect(java.util.stream.Collectors.toList()));
-					return result;
-				}
-
-				@java.lang.Override
-				public java.lang.String toString(${support}.NoExplodeCollection<?> collection) {
-					return collection.stream()
-						.map(java.lang.Object::toString)
-						.collect(java.util.stream.Collectors.joining(","))
-						;
-				}
-
-			};
-		} else {
+		if (rawType != ${support}.NoExplodeList.class && rawType != ${support}.NoExplodeSet.class) {
 			return null;
 		}
+
+		final java.lang.Class<?> itemType = itemType(genericType);
+		return (${jx}.ws.rs.ext.ParamConverter<T>) new ${jx}.ws.rs.ext.ParamConverter<${support}.NoExplodeCollection<?>>() {
+
+			@java.lang.Override
+			public ${support}.NoExplodeCollection<?> fromString(java.lang.String value) {
+				${support}.NoExplodeCollection<java.lang.Object> result;
+				try {
+					result = (${support}.NoExplodeCollection<java.lang.Object>) rawType.getDeclaredConstructor().newInstance();
+				} catch (java.lang.InstantiationException | java.lang.IllegalAccessException | java.lang.IllegalArgumentException | java.lang.NoSuchMethodException | java.lang.SecurityException e) {
+					throw new java.lang.IllegalStateException(e);
+				} catch (java.lang.reflect.InvocationTargetException e) {
+					throw new java.lang.IllegalStateException(e.getCause());
+				}
+				if (value == null || value.isEmpty()) {
+					return result;
+				}
+				for (java.lang.String item : value.split(",", -1)) {
+					result.add(convertFromString(item, itemType));
+				}
+				return result;
+			}
+
+			@java.lang.Override
+			public java.lang.String toString(${support}.NoExplodeCollection<?> collection) {
+				return collection.stream()
+					.map(java.lang.String::valueOf)
+					.collect(java.util.stream.Collectors.joining(","))
+					;
+			}
+
+		};
+	}
+
+	/** Returns the class of the items of a collection with the type <code>genericType</code>, or {@code String} when the type does not give it. */
+	private static java.lang.Class<?> itemType(java.lang.reflect.Type genericType) {
+		if (genericType instanceof java.lang.reflect.ParameterizedType) {
+			java.lang.reflect.Type item = ((java.lang.reflect.ParameterizedType) genericType).getActualTypeArguments()[0];
+			if (item instanceof java.lang.Class) {
+				return (java.lang.Class<?>) item;
+			} else if (item instanceof java.lang.reflect.ParameterizedType) {
+				return (java.lang.Class<?>) ((java.lang.reflect.ParameterizedType) item).getRawType();
+			}
+		}
+		return java.lang.String.class;
 	}
 
 	@java.lang.SuppressWarnings("unchecked")

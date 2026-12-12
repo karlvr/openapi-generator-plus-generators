@@ -72,6 +72,7 @@ ${injectedApisText}
 	protected void addProviders() {
 		classes.add(${apiProviderPackage}.ApiJaxbJsonProvider.class);
 		classes.add(${apiProviderPackage}.NoExplodeCollectionParamConverterProvider.class);
+		classes.add(${apiProviderPackage}.JavaTimeParamConverterProvider.class);
 	}
 
 	protected void addEndpoints() {
