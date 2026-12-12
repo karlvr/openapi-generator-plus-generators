@@ -1,5 +1,13 @@
 # @openapi-generator-plus/java-jaxrs-client-generator
 
+## 6.1.2
+
+### Patch Changes
+
+- Updated dependencies [ac81903]
+  - @openapi-generator-plus/template-utils@0.6.0
+  - @openapi-generator-plus/java-jaxrs-generator-common@4.3.1
+
 ## 6.1.1
 
 ### Patch Changes
