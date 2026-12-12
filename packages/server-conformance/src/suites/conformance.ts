@@ -200,7 +200,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'GET', path: '/query/scalars', query: 'num=three' }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': 'JAX-RS responds with a 404 when it cannot convert a query parameter' },
 	},
 	{
 		id: 'query-array-explode',
@@ -546,7 +545,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'POST', path: '/json/body', headers: { 'Content-Type': 'application/json' }, body: '{' }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': 'the server responds with a 500 to a body that is not valid JSON' },
 	},
 	{
 		id: 'body-array',
