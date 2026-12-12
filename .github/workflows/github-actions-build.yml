@@ -10,6 +10,8 @@
 # file or the shared specs in __tests__/specs, runs all the tests. Changes to Markdown files and
 # changesets run no tests. Every other run, such as a run from the Release workflow, runs all
 # the tests.
+#
+# The full tests run in parallel jobs, one for each group in .github/test-groups.json.
 name: Node CI
 
 on:
@@ -23,29 +25,44 @@ permissions:
 
 jobs:
   build:
+    name: build (${{ matrix.node-version }}${{ matrix.test-group && format(', {0}', matrix.test-group) || '' }})
     runs-on: ubuntu-latest
     # A new push to a branch cancels the run for its earlier push. A run from another workflow
     # has a group of its own, so nothing cancels it.
     concurrency:
       group: >-
         ${{ github.event_name == 'push' && github.ref_name != github.event.repository.default_branch
-        && format('node-ci-{0}-{1}', github.ref, matrix.node-version)
-        || format('node-ci-{0}-{1}-{2}', github.run_id, github.job, matrix.node-version) }}
+        && format('node-ci-{0}-{1}-{2}', github.ref, matrix.node-version, matrix.test-group)
+        || format('node-ci-{0}-{1}-{2}-{3}', github.run_id, github.job, matrix.node-version, matrix.test-group) }}
       cancel-in-progress: true
     strategy:
+      # Let the other groups finish, so that one run shows every failure
+      fail-fast: false
       matrix:
-        node-version:
-          - 22.x
-          - 24.x
-          - 26.x
         include:
           # Run the full tests only on the latest Node version. The other versions run the Node
           # compatibility tests. They generate the code for every specification, and run the
           # conformance tests for the generated TypeScript clients, because that code runs on Node.
           # They do not compile the generated code, because that does not depend on the Node
           # version.
+          - node-version: 22.x
+          - node-version: 24.x
+          # One job for each group in .github/test-groups.json
           - node-version: 26.x
             full-tests: true
+            test-group: java-cxf-cdi-server
+          - node-version: 26.x
+            full-tests: true
+            test-group: java-cxf-client
+          - node-version: 26.x
+            full-tests: true
+            test-group: java-cxf-spring-server
+          - node-version: 26.x
+            full-tests: true
+            test-group: typescript-fetch
+          - node-version: 26.x
+            full-tests: true
+            test-group: other
     steps:
       - name: Check out repository code
         uses: actions/checkout@v7
@@ -84,45 +101,16 @@ jobs:
         env:
           SELECT: ${{ github.event_name == 'push' && github.ref_name != github.event.repository.default_branch }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          if [ "$SELECT" != true ]; then
-            echo "Run all the tests"
-            echo "tests=all" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          base=$(git merge-base "origin/$DEFAULT_BRANCH" HEAD)
-          changed=$(git diff --name-only "$base" HEAD -- . ':(exclude)*.md' ':(exclude).changeset')
-          if [ -z "$changed" ]; then
-            echo "No changes that need tests"
-            echo "tests=none" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if grep -qv '^packages/' <<< "$changed"; then
-            echo "Run all the tests, because files outside packages/ changed:"
-            grep -v '^packages/' <<< "$changed"
-            echo "tests=all" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          names=$(pnpm ls --recursive --depth -1 --json --filter "...[$base]" \
-            --changed-files-ignore-pattern '**/*.md' \
-            | jq -r --arg root "$PWD" '.[] | select(.path != $root) | .name')
-          if [ -z "$names" ]; then
-            echo "No packages to test"
-            echo "tests=none" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "Test these packages:"
-          echo "$names"
-          echo "PNPM_TEST_FILTER=$(sed 's/^/--filter /' <<< "$names" | tr '\n' ' ')" >> "$GITHUB_ENV"
-          echo "tests=some" >> "$GITHUB_OUTPUT"
+          TEST_GROUP: ${{ matrix.test-group }}
+        run: .github/scripts/select-tests.sh
       - name: Use Node.js ${{ matrix.node-version }} for test
-        if: steps.select.outputs.tests != 'none'
+        if: steps.select.outputs.tests == 'run'
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Run all tests
-        if: matrix.full-tests && steps.select.outputs.tests != 'none'
+      - name: Run the full tests
+        if: matrix.full-tests && steps.select.outputs.tests == 'run'
         run: pnpm test
       - name: Run Node compatibility tests
-        if: '!matrix.full-tests && steps.select.outputs.tests != ''none'''
+        if: '!matrix.full-tests && steps.select.outputs.tests == ''run'''
         run: pnpm test:node-compat
