@@ -67,6 +67,17 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # A push to main makes the open version pull request out of date, so make it a draft at once.
+      # Then it cannot be merged until Release PR CI tests the updated pull request.
+      - name: Make the version pull request a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head changeset-release/main --state open \
+            --json number,isDraft --jq '.[] | select(.isDraft | not) | .number')
+          if [ -n "$pr" ]; then
+            gh pr ready "$pr" --repo "$GITHUB_REPOSITORY" --undo
+          fi
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
