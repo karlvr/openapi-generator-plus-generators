@@ -119,7 +119,7 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 		} catch (java.lang.IllegalArgumentException e) {
 			latestException = e;
 		} catch (java.lang.reflect.InvocationTargetException e) {
-			throw new java.lang.RuntimeException("Cannot convert to string: " + rawType.getName(), e.getTargetException());
+			throw new ${jx}.ws.rs.BadRequestException("Cannot convert to " + rawType.getName() + ": " + value, e.getTargetException());
 		}
 
 		/* Look for a static valueOf(String) method. */
@@ -133,7 +133,7 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 		} catch (java.lang.IllegalAccessException e) {
 			latestException = e;
 		} catch (java.lang.reflect.InvocationTargetException e) {
-			throw new java.lang.RuntimeException("Cannot convert to string: " + rawType.getName(), e.getTargetException());
+			throw new ${jx}.ws.rs.BadRequestException("Cannot convert to " + rawType.getName() + ": " + value, e.getTargetException());
 		}
 
 		/* Look for a static parse(CharSequence) method, e.g. the Java 8 LocalDate, etc classes. */
@@ -147,7 +147,7 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 		} catch (java.lang.IllegalAccessException e) {
 			latestException = e;
 		} catch (java.lang.reflect.InvocationTargetException e) {
-			throw new java.lang.RuntimeException("Cannot convert to string: " + rawType.getName(), e.getTargetException());
+			throw new ${jx}.ws.rs.BadRequestException("Cannot convert to " + rawType.getName() + ": " + value, e.getTargetException());
 		}
 
 		if (latestException != null) {

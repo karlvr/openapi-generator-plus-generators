@@ -1,4 +1,4 @@
-import { CodegenObjectSchema, CodegenInterfaceSchema, CodegenWrapperSchema, CodegenEnumSchema, CodegenProperty, CodegenRequestBody, CodegenSchemaInfo, CodegenOperationGroup, CodegenOperation, CodegenResponse, CodegenSecurityScheme } from '@openapi-generator-plus/types'
+import { CodegenObjectSchema, CodegenInterfaceSchema, CodegenWrapperSchema, CodegenEnumSchema, CodegenProperty, CodegenRequestBody, CodegenSchemaInfo, CodegenOperationGroup, CodegenOperation, CodegenParameter, CodegenResponse, CodegenSecurityScheme } from '@openapi-generator-plus/types'
 import { Skip } from '@openapi-generator-plus/template-utils'
 import { CodegenOptionsJava } from '../types'
 import type { JavaGeneratorContext } from '../index'
@@ -100,6 +100,11 @@ export interface JavaJaxrsTemplates {
 	 * `operation` is missing.
 	 */
 	beanValidationRequestBodyMissing?: (operation: CodegenOperation, ctx: JavaModelContext) => string
+	/**
+	 * The response built when a request to `operation` does not give `parameter`, which the
+	 * operation requires.
+	 */
+	requestParameterMissing?: (operation: CodegenOperation, parameter: CodegenParameter, ctx: JavaModelContext) => string
 	/**
 	 * The response built when bean validation finds constraint violations in a request
 	 * body of `operation`.

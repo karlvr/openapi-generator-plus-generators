@@ -57,9 +57,6 @@ export const CREDENTIALS = {
 /** The reason that a JAX-RS server leaves out every security case. */
 const NO_AUTHENTICATION = 'the generator leaves authentication to the application'
 
-/** The reason that a JAX-RS server fails a case where a request leaves out a required parameter. */
-const REQUIRED_PARAMETERS = 'the server does not check that a request gives its required parameters'
-
 /** The reason that a JAX-RS server fails a form case. */
 const RAW_FORM = 'the implementation receives the raw form fields, not the model'
 
@@ -200,7 +197,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'GET', path: '/query/scalars', query: 'num=three' }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': 'JAX-RS responds with a 404 when it cannot convert a query parameter' },
 	},
 	{
 		id: 'query-array-explode',
@@ -311,7 +307,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'GET', path: '/query/required', headers: { 'X-Needed': 'z' } }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': REQUIRED_PARAMETERS },
 	},
 	{
 		id: 'query-required-header-missing',
@@ -319,7 +314,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'GET', path: '/query/required', query: 'needed=x' }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': REQUIRED_PARAMETERS },
 	},
 	{
 		id: 'query-path-segment',
@@ -499,7 +493,6 @@ export const CASES: ServerConformanceCase[] = [
 			expect((body.photo as Record<string, unknown>).content).toBe(base64(FILES.photo.content))
 			expect((body.thumbnails as Record<string, unknown>[]).map(part => part.content)).toEqual(FILES.thumbnails.map(thumbnail => base64(thumbnail.content)))
 		},
-		knownDefects: { 'jaxrs-server': 'the server gives each part of an array of file parts the content of the first part' },
 	},
 	{
 		id: 'multipart-required-missing',
@@ -554,7 +547,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'POST', path: '/json/body', headers: { 'Content-Type': 'application/json' }, body: '{' }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': 'the server responds with a 500 to a body that is not valid JSON' },
 	},
 	{
 		id: 'body-array',
@@ -703,7 +695,6 @@ export const CASES: ServerConformanceCase[] = [
 			expect(responses[0].headers['x-ids'].split(/\s*,\s*/)).toEqual(RESPONSE_HEADER_TYPES.ids.map(String))
 			expect(responses[0].headers['x-count']).toBe(String(RESPONSE_HEADER_TYPES.count))
 		},
-		knownDefects: { 'jaxrs-server': 'the server writes a list header as the text of the Java list' },
 	},
 	{
 		id: 'response-error-success',

@@ -26,6 +26,7 @@ export function invoker(groups: CodegenOperationGroup[], ctx: ServerContext): st
 	const invokerName = ctx.root.invokerName
 	const invokerPackage = ctx.root.invokerPackage
 	const apiProviderPackage = ctx.root.apiProviderPackage
+	const jacksonRsPackage = ctx.root.useJakarta ? 'jakarta.rs' : 'jaxrs'
 	if (!invokerName) {
 		throw new Error('invoker requires invokerName to be set')
 	}
@@ -73,6 +74,9 @@ ${injectedApisText}
 		classes.add(${apiProviderPackage}.ApiJaxbJsonProvider.class);
 		classes.add(${apiProviderPackage}.NoExplodeCollectionParamConverterProvider.class);
 		classes.add(${apiProviderPackage}.JavaTimeParamConverterProvider.class);
+		classes.add(${apiProviderPackage}.NumberParamConverterProvider.class);
+		classes.add(com.fasterxml.jackson.${jacksonRsPackage}.base.JsonParseExceptionMapper.class);
+		classes.add(com.fasterxml.jackson.${jacksonRsPackage}.base.JsonMappingExceptionMapper.class);
 	}
 
 	protected void addEndpoints() {
