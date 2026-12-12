@@ -1,4 +1,4 @@
-import Maven from 'maven'
+import { runMaven } from '@openapi-generator-plus/java-jaxrs-generator-common/dist/testing'
 import { createCodegenResult, CodegenResult } from '@openapi-generator-plus/testing'
 import createGenerator from '..'
 import path from 'path'
@@ -17,9 +17,5 @@ export async function compile(basePath: string): Promise<void> {
 	if (process.env.SKIP_COMPILE) {
 		return
 	}
-	const mvn = Maven.create({
-		cwd: basePath,
-		quiet: true,
-	})
-	await mvn.execute('test-compile')
+	await runMaven(basePath, 'test-compile')
 }

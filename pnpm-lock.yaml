@@ -239,6 +239,10 @@ importers:
       change-case:
         specifier: ^4.1.2
         version: 4.1.2
+    devDependencies:
+      maven:
+        specifier: github:karlvr/node-maven
+        version: https://codeload.github.com/karlvr/node-maven/tar.gz/b9460728c532fcd6b223d10394e5f7a8c1418ca2
 
   packages/java-jaxrs-server:
     dependencies:

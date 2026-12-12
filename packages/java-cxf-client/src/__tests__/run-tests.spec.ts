@@ -1,6 +1,6 @@
 import { CONFORMANCE_SPEC } from '@openapi-generator-plus/client-conformance/dist/testing'
 import { testGenerate } from '@openapi-generator-plus/generator-common/dist/testing'
-import Maven from 'maven'
+import { runMaven } from '@openapi-generator-plus/java-jaxrs-generator-common/dist/testing'
 import { DEFAULT_CONFIG, prepare } from './common'
 
 /*
@@ -17,8 +17,7 @@ test('the generated project runs its own tests', async() => {
 	await testGenerate(result, {
 		testName: 'run-tests',
 		postProcess: async(basePath) => {
-			const mvn = Maven.create({ cwd: basePath, quiet: true })
-			await mvn.execute('test')
+			await runMaven(basePath, 'test')
 		},
 	})
 })

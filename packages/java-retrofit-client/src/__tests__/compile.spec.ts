@@ -1,5 +1,5 @@
 import { testGenerate } from '@openapi-generator-plus/generator-common/dist/testing'
-import Maven from 'maven'
+import { runMaven } from '@openapi-generator-plus/java-jaxrs-generator-common/dist/testing'
 import path from 'path'
 import { DEFAULT_CONFIG, prepare } from './common'
 
@@ -43,8 +43,7 @@ for (const variant of VARIANTS) {
 					if (process.env.SKIP_COMPILE) {
 						return
 					}
-					const mvn = Maven.create({ cwd: basePath, quiet: true })
-					await mvn.execute('compile')
+					await runMaven(basePath, 'compile')
 				},
 			})
 		})
