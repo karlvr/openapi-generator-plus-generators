@@ -493,7 +493,6 @@ export const CASES: ServerConformanceCase[] = [
 			expect((body.photo as Record<string, unknown>).content).toBe(base64(FILES.photo.content))
 			expect((body.thumbnails as Record<string, unknown>[]).map(part => part.content)).toEqual(FILES.thumbnails.map(thumbnail => base64(thumbnail.content)))
 		},
-		knownDefects: { 'jaxrs-server': 'the server gives each part of an array of file parts the content of the first part' },
 	},
 	{
 		id: 'multipart-required-missing',
@@ -697,7 +696,6 @@ export const CASES: ServerConformanceCase[] = [
 			expect(responses[0].headers['x-ids'].split(/\s*,\s*/)).toEqual(RESPONSE_HEADER_TYPES.ids.map(String))
 			expect(responses[0].headers['x-count']).toBe(String(RESPONSE_HEADER_TYPES.count))
 		},
-		knownDefects: { 'jaxrs-server': 'the server writes a list header as the text of the Java list' },
 	},
 	{
 		id: 'response-error-success',
