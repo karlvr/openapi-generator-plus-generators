@@ -433,14 +433,13 @@ export const CASES: ServerConformanceCase[] = [
 
 	{
 		id: 'multipart-parts',
-		description: 'text, JSON and binary parts become the types of their schemas',
+		description: 'a text part and a binary part become the types of their schemas',
 		requests: [{
 			method: 'POST',
 			path: '/multipart/parts',
 			body: (() => {
 				const form = new FormData()
 				form.append('text', 'some text')
-				form.append('json', new Blob([JSON.stringify(OBJECT)], { type: 'application/json' }))
 				form.append('file', file(BINARY_CONTENT, 'application/octet-stream'), 'file.bin')
 				return form
 			})(),
@@ -450,8 +449,26 @@ export const CASES: ServerConformanceCase[] = [
 		expectCalls: calls => {
 			const body = received(calls).body as Record<string, unknown>
 			expect(body.text).toBe('some text')
-			expect(withInstants(body.json as Record<string, unknown>, ['when'])).toEqual(OBJECT)
 			expect((body.file as Record<string, unknown>).content).toBe(base64(BINARY_CONTENT))
+		},
+	},
+	{
+		id: 'multipart-json-part',
+		description: 'a JSON part becomes the type of its schema, when it comes as a Blob with a file name, as a browser and the generated TypeScript clients send it',
+		requests: [{
+			method: 'POST',
+			path: '/multipart/parts',
+			body: (() => {
+				const form = new FormData()
+				form.append('json', new Blob([JSON.stringify(OBJECT)], { type: 'application/json' }))
+				return form
+			})(),
+		}],
+		statuses: [200],
+		operations: ['multipartParts'],
+		expectCalls: calls => {
+			const body = received(calls).body as Record<string, unknown>
+			expect(withInstants(body.json as Record<string, unknown>, ['when'])).toEqual(OBJECT)
 		},
 	},
 	{
