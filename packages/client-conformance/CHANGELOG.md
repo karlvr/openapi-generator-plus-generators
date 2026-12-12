@@ -1,5 +1,11 @@
 # @openapi-generator-plus/client-conformance
 
+## 0.4.1
+
+### Patch Changes
+
+- ac81903: Pass a `File` as each binary part in the fetch drivers, and expect the fetch clients to pass the content-type and filename cases for binary multipart parts
+
 ## 0.4.0
 
 ### Minor Changes

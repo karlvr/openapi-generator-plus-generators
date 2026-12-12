@@ -1,5 +1,13 @@
 # @openapi-generator-plus/typescript-express-example-server-generator
 
+## 2.2.2
+
+### Patch Changes
+
+- Updated dependencies [ac81903]
+  - @openapi-generator-plus/template-utils@0.6.0
+  - @openapi-generator-plus/typescript-generator-common@2.2.2
+
 ## 2.2.1
 
 ### Patch Changes

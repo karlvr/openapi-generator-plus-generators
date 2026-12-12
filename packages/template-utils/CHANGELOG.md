@@ -1,5 +1,11 @@
 # @openapi-generator-plus/template-utils
 
+## 0.6.0
+
+### Minor Changes
+
+- ac81903: Add `isBinaryPart`, which returns true when the value of a multipart part is binary, whatever the content type of the part
+
 ## 0.5.0
 
 ### Minor Changes

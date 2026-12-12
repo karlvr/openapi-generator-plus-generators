@@ -1,5 +1,12 @@
 # @openapi-generator-plus/plain-documentation-generator
 
+## 2.1.2
+
+### Patch Changes
+
+- Updated dependencies [ac81903]
+  - @openapi-generator-plus/template-utils@0.6.0
+
 ## 2.1.1
 
 ### Patch Changes
