@@ -178,6 +178,9 @@ async function main(): Promise<void> {
 	await startCase('query-path-segment')
 	await call(() => QueryApi.queryPathSegment(PATH_SEGMENT))
 
+	await startCase('query-delimited-numbers')
+	await call(() => QueryApi.queryDelimited({ ids: [1, 2], pipeNumbers: [3, 4], spaceNumbers: [5, 6] }))
+
 	await startCase('path-root')
 	await call(() => RootApi.root())
 

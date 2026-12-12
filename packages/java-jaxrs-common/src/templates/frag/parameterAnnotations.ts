@@ -1,7 +1,7 @@
 import { CodegenLogLevel, CodegenParameter } from '@openapi-generator-plus/types'
-import { join, when, stringLiteral, SKIP, Skip } from '@openapi-generator-plus/template-utils'
+import { isArray, join, when, stringLiteral, SKIP, Skip } from '@openapi-generator-plus/template-utils'
 import { JavaModelContext } from '../types'
-import { javax } from '../helpers'
+import { encodingDelimiter, isJoinedEncoding, javax } from '../helpers'
 
 /** The `@DefaultValue` annotation for a server-generated parameter with a default value, if any. */
 function defaultValueAnnotation(parameter: CodegenParameter, ctx: JavaModelContext): string | Skip {
@@ -27,6 +27,21 @@ function defaultValueAnnotation(parameter: CodegenParameter, ctx: JavaModelConte
 	} else {
 		return `@${jx}.ws.rs.DefaultValue(${stringLiteral(ctx.generatorContext, value as string | number | boolean | null)})`
 	}
+}
+
+/**
+ * The `Delimiter` annotation for an array parameter that has all its items in one value with a
+ * delimiter that is not a comma, if any.
+ */
+export function delimiterAnnotation(parameter: CodegenParameter, ctx: JavaModelContext): string | Skip {
+	if (!isArray(parameter) || !isJoinedEncoding(parameter.encoding)) {
+		return SKIP
+	}
+	const delimiter = encodingDelimiter(parameter.encoding)
+	if (delimiter === undefined) {
+		return SKIP
+	}
+	return `@${ctx.root.supportPackage}.Delimiter(${stringLiteral(ctx.generatorContext, delimiter)})`
 }
 
 /** The parameter's own `@QueryParam`/`@PathParam`/`@HeaderParam`/`@FormParam`/`@CookieParam` annotation, according to its location. */
@@ -71,6 +86,7 @@ export function parameterAnnotations(parameter: CodegenParameter, ctx: JavaModel
 	return join([
 		`@io.swagger.v3.oas.annotations.Parameter(${props})`,
 		defaultValueAnnotation(parameter, ctx),
+		delimiterAnnotation(parameter, ctx),
 		locationAnnotation(parameter, ctx),
 	], '\n')
 }

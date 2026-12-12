@@ -160,15 +160,26 @@ public class ApiConverterFactory extends retrofit2.Converter.Factory {
 	public retrofit2.Converter<?, java.lang.String> stringConverter(java.lang.reflect.Type type, java.lang.annotation.Annotation[] annotations, retrofit2.Retrofit retrofit) {
 		java.lang.Class<?> raw = rawType(type);
 		if (raw != null && ${noExplode}.class.isAssignableFrom(raw)) {
-			/* A parameter that does not explode writes one value, with a comma between its elements */
+			/* A parameter that does not explode writes one value, with its delimiter between its elements */
+			final java.lang.String delimiter = delimiter(annotations);
 			return new retrofit2.Converter<${noExplode}<?>, java.lang.String>() {
 				@java.lang.Override
 				public java.lang.String convert(${noExplode}<?> value) {
-					return ${root.supportPackage}.${FORM_ENCODING_CLASS}.join(value, ",");
+					return ${root.supportPackage}.${FORM_ENCODING_CLASS}.join(value, delimiter);
 				}
 			};
 		}
 		return null;
+	}
+
+	/** Returns the delimiter that a {@link ${root.supportPackage}.Delimiter} annotation gives, or a comma when there is no such annotation. */
+	private static java.lang.String delimiter(java.lang.annotation.Annotation[] annotations) {
+		for (java.lang.annotation.Annotation annotation : annotations) {
+			if (annotation instanceof ${root.supportPackage}.Delimiter) {
+				return ((${root.supportPackage}.Delimiter) annotation).value();
+			}
+		}
+		return ",";
 	}
 
 	/**

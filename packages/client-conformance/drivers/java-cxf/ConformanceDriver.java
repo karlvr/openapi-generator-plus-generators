@@ -218,8 +218,8 @@ public class ConformanceDriver extends ConformanceHarness {
 		startCase("query-arrays-delimited");
 		call(() -> {
 			query.queryArrays(new com.example.params.QueryArraysParams()
-				.pipe(Arrays.asList("a", "b"))
-				.space(Arrays.asList("c", "d")));
+				.pipe(new com.example.support.NoExplodeList<>(Arrays.asList("a", "b")))
+				.space(new com.example.support.NoExplodeList<>(Arrays.asList("c", "d"))));
 			return null;
 		});
 
@@ -258,7 +258,7 @@ public class ConformanceDriver extends ConformanceHarness {
 		call(() -> {
 			query.queryHeaders(new com.example.params.QueryHeadersParams()
 				.xText("hello")
-				.xNumbers(Arrays.asList(1, 2)));
+				.xNumbers(new com.example.support.NoExplodeList<>(Arrays.asList(1, 2))));
 			return null;
 		});
 
@@ -287,6 +287,15 @@ public class ConformanceDriver extends ConformanceHarness {
 		startCase("query-path-segment");
 		call(() -> {
 			query.queryPathSegment(PATH_SEGMENT);
+			return null;
+		});
+
+		startCase("query-delimited-numbers");
+		call(() -> {
+			query.queryDelimited(new com.example.params.QueryDelimitedParams()
+				.ids(new com.example.support.NoExplodeList<>(Arrays.asList(1, 2)))
+				.pipeNumbers(new com.example.support.NoExplodeList<>(Arrays.asList(3, 4)))
+				.spaceNumbers(new com.example.support.NoExplodeList<>(Arrays.asList(5, 6))));
 			return null;
 		});
 

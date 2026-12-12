@@ -178,7 +178,7 @@ public class ConformanceDriver extends ConformanceHarness {
 			Arrays.asList(OffsetDateTime.parse(WHEN), OffsetDateTime.parse(WHEN))).execute());
 
 		startCase("query-arrays-delimited");
-		call(() -> query.queryArrays(null, null, Arrays.asList("a", "b"), Arrays.asList("c", "d"), null).execute());
+		call(() -> query.queryArrays(null, null, new com.example.support.NoExplodeList<>(Arrays.asList("a", "b")), new com.example.support.NoExplodeList<>(Arrays.asList("c", "d")), null).execute());
 
 		startCase("query-arrays-empty");
 		call(() -> query.queryArrays(
@@ -204,7 +204,7 @@ public class ConformanceDriver extends ConformanceHarness {
 			null).execute());
 
 		startCase("query-headers-values");
-		call(() -> query.queryHeaders("hello", Arrays.asList(1, 2)).execute());
+		call(() -> query.queryHeaders("hello", new com.example.support.NoExplodeList<>(Arrays.asList(1, 2))).execute());
 
 		startCase("query-cookies-values");
 		/* Retrofit has no cookie parameter annotation, so the generated method takes none */
@@ -218,6 +218,12 @@ public class ConformanceDriver extends ConformanceHarness {
 
 		startCase("query-path-segment");
 		call(() -> query.queryPathSegment(PATH_SEGMENT).execute());
+
+		startCase("query-delimited-numbers");
+		call(() -> query.queryDelimited(
+			new com.example.support.NoExplodeList<>(Arrays.asList(1, 2)),
+			new com.example.support.NoExplodeList<>(Arrays.asList(3, 4)),
+			new com.example.support.NoExplodeList<>(Arrays.asList(5, 6))).execute());
 
 		startCase("path-root");
 		call(() -> root.root().execute());

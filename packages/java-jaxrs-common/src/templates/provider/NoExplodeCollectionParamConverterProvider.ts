@@ -5,7 +5,8 @@ import { javax } from '../helpers'
 
 /**
  * A JAX-RS `ParamConverterProvider` that converts `NoExplodeList`/`NoExplodeSet`
- * parameters to and from their string representation.
+ * parameters to and from their string representation. The items are separated by a comma, or by
+ * the text of the parameter's `Delimiter` annotation.
  *
  * Requires {@link RootContext.apiProviderPackage} to be set; the caller only
  * emits this file when that's the case.
@@ -37,6 +38,7 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 		}
 
 		final java.lang.Class<?> itemType = itemType(genericType);
+		final java.lang.String delimiter = delimiter(annotations);
 		return (${jx}.ws.rs.ext.ParamConverter<T>) new ${jx}.ws.rs.ext.ParamConverter<${support}.NoExplodeCollection<?>>() {
 
 			@java.lang.Override
@@ -52,7 +54,7 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 				if (value == null || value.isEmpty()) {
 					return result;
 				}
-				for (java.lang.String item : value.split(",", -1)) {
+				for (java.lang.String item : value.split(java.util.regex.Pattern.quote(delimiter), -1)) {
 					result.add(convertFromString(item, itemType));
 				}
 				return result;
@@ -62,7 +64,7 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 			public java.lang.String toString(${support}.NoExplodeCollection<?> collection) {
 				return collection.stream()
 					.map(java.lang.String::valueOf)
-					.collect(java.util.stream.Collectors.joining(","))
+					.collect(java.util.stream.Collectors.joining(delimiter))
 					;
 			}
 
@@ -80,6 +82,18 @@ public class NoExplodeCollectionParamConverterProvider implements ${jx}.ws.rs.ex
 			}
 		}
 		return java.lang.String.class;
+	}
+
+	/** Returns the delimiter that a {@link ${support}.Delimiter} annotation gives, or a comma when there is no such annotation. */
+	private static java.lang.String delimiter(java.lang.annotation.Annotation[] annotations) {
+		if (annotations != null) {
+			for (java.lang.annotation.Annotation annotation : annotations) {
+				if (annotation instanceof ${support}.Delimiter) {
+					return ((${support}.Delimiter) annotation).value();
+				}
+			}
+		}
+		return ",";
 	}
 
 	@java.lang.SuppressWarnings("unchecked")

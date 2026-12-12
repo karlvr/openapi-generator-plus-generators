@@ -1,18 +1,21 @@
 import { CodegenOperation, CodegenOperationGroup, CodegenParameter } from '@openapi-generator-plus/types'
 import * as idx from '@openapi-generator-plus/indexed-type'
 import { ts, each, when, identifier, className, stringLiteral, SKIP, Skip } from '@openapi-generator-plus/template-utils'
-import { JavaModelContext, imports, generatedAnnotation } from '@openapi-generator-plus/java-jaxrs-generator-common'
+import { JavaModelContext, imports, generatedAnnotation, delimiterAnnotation } from '@openapi-generator-plus/java-jaxrs-generator-common'
 import { encodingAnnotation } from './ApiConverterFactory'
 
 /**
  * One parameter's declaration, under the Retrofit annotation that `annotation` names.
  *
  * The annotation carries the name that the API declares, because that is the name that the
- * request carries. The Java variable carries the name that the generator made safe.
+ * request carries. The Java variable carries the name that the generator made safe. A parameter
+ * with a delimiter that is not a comma also has a `Delimiter` annotation.
  */
 function annotatedDeclaration(annotation: string, parameter: CodegenParameter, ctx: JavaModelContext): string {
 	const name = stringLiteral(ctx.generatorContext, parameter.serializedName)
-	return `@retrofit2.http.${annotation}(${name}) ${parameter.nativeType} ${identifier(ctx.generatorContext.generator(), parameter.name)}`
+	const delimiter = delimiterAnnotation(parameter, ctx)
+	const prefix = delimiter === SKIP ? '' : `${delimiter} `
+	return `${prefix}@retrofit2.http.${annotation}(${name}) ${parameter.nativeType} ${identifier(ctx.generatorContext.generator(), parameter.name)}`
 }
 
 /** One query parameter's Retrofit annotation and declaration, or `''` if `parameter` isn't a query parameter. */

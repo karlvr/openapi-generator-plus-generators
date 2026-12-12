@@ -187,6 +187,9 @@ async function main(): Promise<void> {
 	await startCase('query-path-segment')
 	await call(() => query.queryPathSegment(PATH_SEGMENT))
 
+	await startCase('query-delimited-numbers')
+	await call(() => query.queryDelimited([1, 2], [3, 4], [5, 6]))
+
 	await startCase('path-root')
 	await call(() => root.root())
 
