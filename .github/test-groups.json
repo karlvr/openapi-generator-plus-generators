@@ -1,0 +1,18 @@
+{
+	"$comment": "Node CI runs the full tests of each group in a job of its own, so that the groups run in parallel. Keep the groups of about the same duration. The group with an empty list has every package that is not in another group, so a new package is always tested.",
+	"java-cxf-cdi-server": [
+		"@openapi-generator-plus/java-cxf-cdi-server-generator"
+	],
+	"java-cxf-client": [
+		"@openapi-generator-plus/java-cxf-client-generator"
+	],
+	"java-cxf-spring-server": [
+		"@openapi-generator-plus/java-cxf-spring-server-generator"
+	],
+	"typescript-fetch": [
+		"@openapi-generator-plus/typescript-fetch-client-generator",
+		"@openapi-generator-plus/typescript-fetch-client-generator2",
+		"@openapi-generator-plus/typescript-fetch-node-client-generator"
+	],
+	"other": []
+}
