@@ -1,6 +1,6 @@
 {
   "name": "@openapi-generator-plus/server-conformance",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A conformance test suite that sends HTTP requests to a generated OpenAPI Generator Plus server, and checks what its implementation receives and what it responds",
   "keywords": [
     "openapi-generator-plus",
