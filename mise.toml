@@ -1,0 +1,4 @@
+# Tools for development and CI. The Java tests build the generated code with the Maven Daemon
+# (mvnd) when it is installed, because it keeps Maven loaded between builds.
+[tools]
+mvnd = "1.0.6"

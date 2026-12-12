@@ -77,6 +77,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # The full tests build the generated Java with the Maven Daemon from mise.toml
+      - name: Install the tools in mise.toml
+        if: matrix.full-tests
+        uses: jdx/mise-action@v5
       - name: Cache Maven repository
         if: matrix.full-tests
         uses: actions/cache@v6

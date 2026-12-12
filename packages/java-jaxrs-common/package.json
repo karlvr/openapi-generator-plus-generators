@@ -39,6 +39,9 @@
     "@openapi-generator-plus/types": "^2.23.0",
     "change-case": "^4.1.2"
   },
+  "devDependencies": {
+    "maven": "github:karlvr/node-maven"
+  },
   "publishConfig": {
     "access": "public"
   },
