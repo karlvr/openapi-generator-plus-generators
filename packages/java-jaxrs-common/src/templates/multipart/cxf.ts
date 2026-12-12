@@ -147,9 +147,9 @@ function arrayPropertyAssignment(entry: CodegenContentPropertyEncoding, requestB
 	const body = valueProperty
 		? `\t\t\t${componentConcreteType} __part = new ${componentConcreteType}();\n`
 			+ headerAssignments(entry, '\t\t\t', ctx)
-			+ `\t\t\t__part.${setter(valueProperty, generator, useLombok)}(__multipartBody.getAttachmentObject(${stringLiteral(ctx.generatorContext, property.name)}, ${valueProperty.nativeType.concreteType}.class));\n`
+			+ `\t\t\t__part.${setter(valueProperty, generator, useLombok)}(__attachment.getObject(${valueProperty.nativeType.concreteType}.class));\n`
 			+ `\t\t\t${requestBodyIdentifier}.${addMethodName}(__part);\n`
-		: `\t\t\t${requestBodyIdentifier}.${addMethodName}(__multipartBody.getAttachmentObject(${nameLiteral}, ${componentConcreteType}.class));\n`
+		: `\t\t\t${requestBodyIdentifier}.${addMethodName}(__attachment.getObject(${componentConcreteType}.class));\n`
 
 	return 'for (org.apache.cxf.jaxrs.ext.multipart.Attachment __attachment : __multipartBody.getAllAttachments()) {\n'
 		+ `\t\tif (${nameLiteral}.equals(__attachment.getContentId()) || (__attachment.getContentDisposition() != null && ${nameLiteral}.equals(__attachment.getContentDisposition().getParameter("name")))) {\n`
