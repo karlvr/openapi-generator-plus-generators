@@ -6,7 +6,7 @@ import { emit as emitTemplate } from '@openapi-generator-plus/template-utils'
 import { javaLikeGenerator, ConstantStyle, options as javaLikeOptions, JavaLikeContext, EnumMemberStyle } from '@openapi-generator-plus/java-like-generator-helper'
 import { capitalize, commonGenerator, configBoolean, configNumber, configObject, configString, configStringArray, debugStringify, nullableConfigString } from '@openapi-generator-plus/generator-common'
 import * as idx from '@openapi-generator-plus/indexed-type'
-import { javaJaxrsCommonTemplates, JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, JavaModelContext, RootContext, pojo, enumTemplate, interfaceTemplate, wrapper, validationRequest, validationResponse, noExplodeCollection, noExplodeList, noExplodeSet, noExplodeCollectionParamConverterProvider, escapeString, JAVA_PRIMITIVE_TYPES } from './templates'
+import { javaJaxrsCommonTemplates, JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, JavaModelContext, RootContext, pojo, enumTemplate, interfaceTemplate, wrapper, validationRequest, validationResponse, noExplodeCollection, noExplodeList, noExplodeSet, noExplodeCollectionParamConverterProvider, javaTimeParamConverterProvider, escapeString, JAVA_PRIMITIVE_TYPES } from './templates'
 
 export { CodegenOptionsJava, MavenOptions } from './types'
 export { JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, JavaModelContext, RootContext, InjectParams, javaJaxrsCommonTemplates } from './templates'
@@ -666,6 +666,7 @@ export default function createGenerator(config: CodegenConfig, context: JavaGene
 			const providerPackagePath = generatorOptions.apiProviderPackage ? packageToPath(generatorOptions.apiProviderPackage) : undefined
 			if (providerPackagePath) {
 				await emitTemplate(noExplodeCollectionParamConverterProvider(modelCtx.root), path.join(outputPath, relativeSourceOutputPath, providerPackagePath, 'NoExplodeCollectionParamConverterProvider.java'), true)
+				await emitTemplate(javaTimeParamConverterProvider(modelCtx.root), path.join(outputPath, relativeSourceOutputPath, providerPackagePath, 'JavaTimeParamConverterProvider.java'), true)
 			}
 
 			/* `pom` and `apiTest` are supplied by child generators (this package has
