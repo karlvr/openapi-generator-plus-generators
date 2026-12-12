@@ -199,6 +199,36 @@ paths:
         "200":
           description: OK
 
+  /query/delimited/{ids}:
+    get:
+      operationId: queryDelimited
+      description: Array parameters with integer items in the styles that join their items, so the reader must split the value and convert each item.
+      parameters:
+        - name: ids
+          in: path
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+        - name: pipeNumbers
+          in: query
+          style: pipeDelimited
+          schema:
+            type: array
+            items:
+              type: integer
+        - name: spaceNumbers
+          in: query
+          style: spaceDelimited
+          schema:
+            type: array
+            items:
+              type: integer
+      responses:
+        "200":
+          description: OK
+
   /:
     get:
       operationId: root

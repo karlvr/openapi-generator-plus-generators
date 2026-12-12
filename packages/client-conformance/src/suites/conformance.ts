@@ -346,6 +346,17 @@ export const CASES: ConformanceCase[] = [
 		},
 	},
 	{
+		id: 'query-delimited-numbers',
+		description: 'joins integer arrays in a path parameter and in the pipe and space delimited styles',
+		requests: [{ method: 'GET', path: /\/query\/delimited\/[^/?]+$/ }],
+		expectRequests(requests) {
+			expect(decodeOnce(requests[0].path)).toBe(`${CONFORMANCE_BASE_PATH}/query/delimited/1,2`)
+			const pairs = queryPairs(requests[0])
+			expect(valueOf(pairs, 'pipeNumbers')).toBe('3|4')
+			expect(valueOf(pairs, 'spaceNumbers')).toBe('5 6')
+		},
+	},
+	{
 		id: 'path-root',
 		description: 'calls an operation at the root of the server URL',
 		/* An operation path appends to the server URL, so the root keeps the server's own path */

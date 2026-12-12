@@ -290,6 +290,15 @@ public class ConformanceDriver extends ConformanceHarness {
 			return null;
 		});
 
+		startCase("query-delimited-numbers");
+		call(() -> {
+			query.queryDelimited(new com.example.params.QueryDelimitedParams()
+				.ids(new com.example.support.NoExplodeList<>(Arrays.asList(1, 2)))
+				.pipeNumbers(new com.example.support.NoExplodeList<>(Arrays.asList(3, 4)))
+				.spaceNumbers(new com.example.support.NoExplodeList<>(Arrays.asList(5, 6))));
+			return null;
+		});
+
 		startCase("path-root");
 		call(() -> {
 			root.root();

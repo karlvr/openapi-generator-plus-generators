@@ -219,6 +219,12 @@ public class ConformanceDriver extends ConformanceHarness {
 		startCase("query-path-segment");
 		call(() -> query.queryPathSegment(PATH_SEGMENT).execute());
 
+		startCase("query-delimited-numbers");
+		call(() -> query.queryDelimited(
+			new com.example.support.NoExplodeList<>(Arrays.asList(1, 2)),
+			new com.example.support.NoExplodeList<>(Arrays.asList(3, 4)),
+			new com.example.support.NoExplodeList<>(Arrays.asList(5, 6))).execute());
+
 		startCase("path-root");
 		call(() -> root.root().execute());
 

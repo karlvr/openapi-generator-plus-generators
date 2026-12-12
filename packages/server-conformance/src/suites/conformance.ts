@@ -332,6 +332,16 @@ export const CASES: ServerConformanceCase[] = [
 		},
 	},
 	{
+		id: 'query-delimited-numbers',
+		description: 'integer arrays in a path parameter and in the pipe and space delimited styles become arrays of numbers',
+		requests: [{ method: 'GET', path: '/query/delimited/1,2', query: 'pipeNumbers=3%7C4&spaceNumbers=5%206' }],
+		statuses: [200],
+		operations: ['queryDelimited'],
+		expectCalls: calls => {
+			expect(received(calls)).toEqual({ ids: [1, 2], pipeNumbers: [3, 4], spaceNumbers: [5, 6] })
+		},
+	},
+	{
 		id: 'root',
 		description: 'the operation at the root of the base path',
 		requests: [{ method: 'GET', path: '/' }],

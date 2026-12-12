@@ -92,6 +92,15 @@ public class ConformanceServer extends ServerConformanceHarness {
 		}
 
 		@Override
+		public void queryDelimited(com.example.params.QueryDelimitedParams params) {
+			java.util.Map<String, Object> received = received();
+			put(received, "ids", params.getIds() != null ? params.getIds().getContents() : null);
+			put(received, "pipeNumbers", params.getPipeNumbers() != null ? params.getPipeNumbers().getContents() : null);
+			put(received, "spaceNumbers", params.getSpaceNumbers() != null ? params.getSpaceNumbers().getContents() : null);
+			record("queryDelimited", received);
+		}
+
+		@Override
 		public void queryPathSegment(String value) {
 			java.util.Map<String, Object> received = received();
 			put(received, "value", value);
