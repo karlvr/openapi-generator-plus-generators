@@ -1,4 +1,4 @@
-import { CodegenOperation, CodegenResponse } from '@openapi-generator-plus/types'
+import { CodegenOperation, CodegenParameter, CodegenResponse } from '@openapi-generator-plus/types'
 import { SKIP, ts, stringLiteral } from '@openapi-generator-plus/template-utils'
 import { JavaJaxrsTemplates, EffectiveJavaJaxrsTemplates, InjectParams, JavaModelContext } from './types'
 import { javax } from './helpers'
@@ -52,6 +52,17 @@ function beanValidationRequestBodyMissing(operation: CodegenOperation, ctx: Java
 	return `return __response.status(${javax(ctx.root.useJakarta)}.ws.rs.core.Response.Status.BAD_REQUEST).build();`
 }
 
+/** The response built when a request does not give a parameter that the operation requires. */
+function requestParameterMissing(operation: CodegenOperation, parameter: CodegenParameter, ctx: JavaModelContext): string {
+	const jx = javax(ctx.root.useJakarta)
+	return ts`
+return __response
+	.status(${jx}.ws.rs.core.Response.Status.BAD_REQUEST)
+	.type(${jx}.ws.rs.core.MediaType.TEXT_PLAIN_TYPE)
+	.entity(${stringLiteral(ctx.generatorContext, `Missing required parameter: ${parameter.serializedName}`)})
+	.build();`
+}
+
 /** The response built when bean validation finds constraint violations in a request body. */
 function beanValidationViolation(operation: CodegenOperation, ctx: JavaModelContext): string {
 	const jx = javax(ctx.root.useJakarta)
@@ -99,6 +110,7 @@ export const javaJaxrsCommonTemplates: EffectiveJavaJaxrsTemplates = {
 
 	apiMethodAnnotations: () => SKIP,
 	beanValidationRequestBodyMissing,
+	requestParameterMissing,
 	beanValidationViolation,
 	invokerClassAnnotations: () => SKIP,
 	inject: (params) => inject(params),

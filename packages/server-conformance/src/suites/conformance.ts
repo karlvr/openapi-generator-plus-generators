@@ -57,9 +57,6 @@ export const CREDENTIALS = {
 /** The reason that a JAX-RS server leaves out every security case. */
 const NO_AUTHENTICATION = 'the generator leaves authentication to the application'
 
-/** The reason that a JAX-RS server fails a case where a request leaves out a required parameter. */
-const REQUIRED_PARAMETERS = 'the server does not check that a request gives its required parameters'
-
 /** The reason that a JAX-RS server fails a form case. */
 const RAW_FORM = 'the implementation receives the raw form fields, not the model'
 
@@ -315,7 +312,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'GET', path: '/query/required', headers: { 'X-Needed': 'z' } }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': REQUIRED_PARAMETERS },
 	},
 	{
 		id: 'query-required-header-missing',
@@ -323,7 +319,6 @@ export const CASES: ServerConformanceCase[] = [
 		requests: [{ method: 'GET', path: '/query/required', query: 'needed=x' }],
 		statuses: [400],
 		operations: [],
-		knownDefects: { 'jaxrs-server': REQUIRED_PARAMETERS },
 	},
 	{
 		id: 'query-path-segment',
