@@ -9,7 +9,7 @@ import { javax } from '../helpers'
  *
  * JAX-RS converts a parameter with a `String` constructor or a static `valueOf` or `fromString`
  * method, but the `java.time` types have a static `parse` method. So a parameter with a date or a
- * date-time schema needs this provider.
+ * date-time schema needs this provider. It responds with a 400 to text that it cannot parse.
  *
  * Requires {@link RootContext.apiProviderPackage} to be set.
  */
@@ -58,7 +58,7 @@ public class JavaTimeParamConverterProvider implements ${jx}.ws.rs.ext.ParamConv
 				} catch (java.lang.IllegalAccessException e) {
 					throw new java.lang.IllegalStateException(e);
 				} catch (java.lang.reflect.InvocationTargetException e) {
-					throw new java.lang.IllegalArgumentException("Cannot convert to " + rawType.getName() + ": " + value, e.getCause());
+					throw new ${jx}.ws.rs.BadRequestException("Not a " + rawType.getSimpleName() + ": " + value, e.getCause());
 				}
 			}
 

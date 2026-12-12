@@ -17,6 +17,7 @@ import { apiServiceImpl } from './templates/apiServiceImpl'
 import { invoker } from './templates/invoker'
 import { invokerImpl } from './templates/invokerImpl'
 import { abstractApiJaxbJsonProvider } from './templates/AbstractApiJaxbJsonProvider'
+import { numberParamConverterProvider } from './templates/NumberParamConverterProvider'
 import { apiJaxbJsonProvider } from './templates/ApiJaxbJsonProvider'
 export { packageToPath } from '@openapi-generator-plus/java-jaxrs-generator-common'
 export { CodegenOptionsJavaServer } from './types'
@@ -115,6 +116,7 @@ export const createGenerator: CodegenGeneratorConstructor<JavaGeneratorContext> 
 		if (providerPackagePath) {
 			await emitTemplate(abstractApiJaxbJsonProvider(ctx.root), path.join(outputPath, relativeApiImplSourceOutputPath, providerPackagePath, 'AbstractApiJaxbJsonProvider.java'), true)
 			await emitTemplate(apiJaxbJsonProvider(ctx), path.join(outputPath, relativeApiImplSourceOutputPath, providerPackagePath, 'ApiJaxbJsonProvider.java'), false)
+			await emitTemplate(numberParamConverterProvider(ctx.root), path.join(outputPath, relativeApiImplSourceOutputPath, providerPackagePath, 'NumberParamConverterProvider.java'), true)
 		}
 
 		if (context.exportFiles) {
