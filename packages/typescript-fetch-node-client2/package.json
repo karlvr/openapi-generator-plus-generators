@@ -43,6 +43,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@openapi-generator-plus/client-conformance": "workspace:*",
     "node-fetch": "^3.3.2"
   }
 }

@@ -18,9 +18,6 @@ importers:
       '@eslint/js':
         specifier: ^9.39.2
         version: 9.39.4
-      '@openapi-generator-plus/client-conformance':
-        specifier: workspace:*
-        version: link:packages/client-conformance
       '@stylistic/eslint-plugin':
         specifier: ^5.6.1
         version: 5.10.0(eslint@9.39.4)
@@ -171,6 +168,10 @@ importers:
       '@openapi-generator-plus/types':
         specifier: ^2.23.0
         version: 2.24.0
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
   packages/java-cxf-spring-server:
     dependencies:
@@ -213,6 +214,10 @@ importers:
       change-case:
         specifier: ^4.1.2
         version: 4.1.2
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
   packages/java-jaxrs-common:
     dependencies:
@@ -258,6 +263,10 @@ importers:
       change-case:
         specifier: ^4.1.2
         version: 4.1.2
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
   packages/java-like:
     dependencies:
@@ -288,6 +297,10 @@ importers:
       '@openapi-generator-plus/types':
         specifier: ^2.23.0
         version: 2.24.0
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
   packages/plain-documentation:
     dependencies:
@@ -384,6 +397,10 @@ importers:
       change-case:
         specifier: ^4.1.2
         version: 4.1.2
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
   packages/typescript-fetch-client2:
     dependencies:
@@ -405,6 +422,10 @@ importers:
       change-case:
         specifier: ^4.1.2
         version: 4.1.2
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
   packages/typescript-fetch-node-client:
     dependencies:
@@ -421,6 +442,9 @@ importers:
         specifier: workspace:*
         version: link:../typescript-common
     devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
       node-fetch:
         specifier: ^3.3.2
         version: 3.3.2
@@ -440,6 +464,9 @@ importers:
         specifier: workspace:*
         version: link:../typescript-common
     devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
       node-fetch:
         specifier: ^3.3.2
         version: 3.3.2
@@ -461,6 +488,10 @@ importers:
       '@openapi-generator-plus/typescript-generator-common':
         specifier: workspace:*
         version: link:../typescript-common
+    devDependencies:
+      '@openapi-generator-plus/client-conformance':
+        specifier: workspace:*
+        version: link:../client-conformance
 
 packages:
 

@@ -44,5 +44,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "gitHead": "4d7336969427733ca316dfb48219f166adb9182a"
+  "gitHead": "4d7336969427733ca316dfb48219f166adb9182a",
+  "devDependencies": {
+    "@openapi-generator-plus/client-conformance": "workspace:*"
+  }
 }
