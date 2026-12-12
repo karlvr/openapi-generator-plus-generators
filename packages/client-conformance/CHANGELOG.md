@@ -1,5 +1,13 @@
 # @openapi-generator-plus/client-conformance
 
+## 0.5.0
+
+### Minor Changes
+
+- e40f914: Add the `query-delimited-numbers` case for integer arrays in a path parameter and in the pipe and space delimited styles
+  
+  The conformance spec has a new `queryDelimited` operation. A client driver must call it in the new case, and a server driver must implement it.
+
 ## 0.4.1
 
 ### Patch Changes
