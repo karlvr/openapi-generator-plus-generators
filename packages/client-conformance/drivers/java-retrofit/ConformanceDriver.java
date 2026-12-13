@@ -418,6 +418,15 @@ public class ConformanceDriver extends ConformanceHarness {
 		startCase("security-basic");
 		call(() -> security.securityBasic().execute());
 
+		startCase("security-alternatives");
+		call(() -> security.securityAlternatives().execute());
+
+		startCase("security-combined");
+		call(() -> security.securityCombined().execute());
+
+		startCase("security-optional");
+		call(() -> security.securityOptional().execute());
+
 	}
 
 }

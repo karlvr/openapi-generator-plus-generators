@@ -342,6 +342,15 @@ async function main(): Promise<void> {
 
 	await startCase('security-basic')
 	await call(() => security.securityBasic())
+
+	await startCase('security-alternatives')
+	await call(() => security.securityAlternatives())
+
+	await startCase('security-combined')
+	await call(() => security.securityCombined())
+
+	await startCase('security-optional')
+	await call(() => security.securityOptional())
 }
 
 drive(main)

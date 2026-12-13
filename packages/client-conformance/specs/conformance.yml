@@ -771,6 +771,39 @@ paths:
         "200":
           description: OK
 
+  /security/alternatives:
+    get:
+      operationId: securityAlternatives
+      description: An operation that either an API key in a header or an HTTP bearer token protects.
+      security:
+        - apiKeyHeader: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+
+  /security/combined:
+    get:
+      operationId: securityCombined
+      description: An operation that needs both an API key in a header and an HTTP bearer token.
+      security:
+        - apiKeyHeader: []
+          bearerAuth: []
+      responses:
+        "200":
+          description: OK
+
+  /security/optional:
+    get:
+      operationId: securityOptional
+      description: An operation that accepts a request without a credential, or with an HTTP bearer token.
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+
 components:
   securitySchemes:
     apiKeyHeader:
