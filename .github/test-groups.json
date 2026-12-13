@@ -9,10 +9,20 @@
 	"java-cxf-spring-server": [
 		"@openapi-generator-plus/java-cxf-spring-server-generator"
 	],
-	"typescript-fetch": [
-		"@openapi-generator-plus/typescript-fetch-client-generator",
-		"@openapi-generator-plus/typescript-fetch-client-generator2",
+	"typescript-express-example-server": [
+		"@openapi-generator-plus/typescript-express-example-server-generator"
+	],
+	"typescript-fetch-client": [
+		"@openapi-generator-plus/typescript-fetch-client-generator"
+	],
+	"typescript-fetch-client2": [
+		"@openapi-generator-plus/typescript-fetch-client-generator2"
+	],
+	"typescript-fetch-node-client": [
 		"@openapi-generator-plus/typescript-fetch-node-client-generator"
+	],
+	"typescript-fetch-node-client2": [
+		"@openapi-generator-plus/typescript-fetch-node-client-generator2"
 	],
 	"other": []
 }
