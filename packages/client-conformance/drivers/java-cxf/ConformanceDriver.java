@@ -589,6 +589,29 @@ public class ConformanceDriver extends ConformanceHarness {
 			return null;
 		});
 
+		startCase("security-alternatives");
+		security.authorizeApiKeyHeader(API_KEY_HEADER);
+		security.authorizeBearerAuth(BEARER_TOKEN);
+		call(() -> {
+			security.securityAlternatives();
+			return null;
+		});
+
+		startCase("security-combined");
+		security.authorizeApiKeyHeader(API_KEY_HEADER);
+		security.authorizeBearerAuth(BEARER_TOKEN);
+		call(() -> {
+			security.securityCombined();
+			return null;
+		});
+
+		startCase("security-optional");
+		security.authorizeBearerAuth(BEARER_TOKEN);
+		call(() -> {
+			security.securityOptional();
+			return null;
+		});
+
 	}
 
 }

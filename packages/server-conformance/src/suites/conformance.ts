@@ -724,6 +724,55 @@ export const CASES: ServerConformanceCase[] = [
 	...securityCases('api-key-query', 'securityApiKeyQuery', '/security/api-key-query', { query: `api_key=${CREDENTIALS.apiKeyQuery}` }),
 	...securityCases('bearer', 'securityBearer', '/security/bearer', { headers: { Authorization: `Bearer ${CREDENTIALS.bearerToken}` } }),
 	...securityCases('basic', 'securityBasic', '/security/basic', { headers: { Authorization: `Basic ${BASIC_CREDENTIAL}` } }),
+	{
+		id: 'security-alternatives',
+		description: 'a request with the credential of either alternative security requirement reaches the implementation',
+		requests: [
+			{ method: 'GET', path: '/security/alternatives', headers: { 'X-Api-Key': CREDENTIALS.apiKeyHeader } },
+			{ method: 'GET', path: '/security/alternatives', headers: { Authorization: `Bearer ${CREDENTIALS.bearerToken}` } },
+		],
+		statuses: [200, 200],
+		operations: ['securityAlternatives', 'securityAlternatives'],
+		skipDrivers: { 'jaxrs-server': NO_AUTHENTICATION },
+	},
+	{
+		id: 'security-alternatives-missing',
+		description: 'a request without the credential of any alternative fails with a 401, and does not reach the implementation',
+		requests: [{ method: 'GET', path: '/security/alternatives' }],
+		statuses: [401],
+		operations: [],
+		skipDrivers: { 'jaxrs-server': NO_AUTHENTICATION },
+	},
+	{
+		id: 'security-combined',
+		description: 'a request with the credentials of every scheme of a security requirement reaches the implementation',
+		requests: [{ method: 'GET', path: '/security/combined', headers: { 'X-Api-Key': CREDENTIALS.apiKeyHeader, Authorization: `Bearer ${CREDENTIALS.bearerToken}` } }],
+		statuses: [200],
+		operations: ['securityCombined'],
+		skipDrivers: { 'jaxrs-server': NO_AUTHENTICATION },
+	},
+	{
+		id: 'security-combined-partial',
+		description: 'a request with the credential of only one scheme of a security requirement fails with a 401, and does not reach the implementation',
+		requests: [
+			{ method: 'GET', path: '/security/combined', headers: { 'X-Api-Key': CREDENTIALS.apiKeyHeader } },
+			{ method: 'GET', path: '/security/combined', headers: { Authorization: `Bearer ${CREDENTIALS.bearerToken}` } },
+		],
+		statuses: [401, 401],
+		operations: [],
+		skipDrivers: { 'jaxrs-server': NO_AUTHENTICATION },
+	},
+	{
+		id: 'security-optional',
+		description: 'a request with or without the credential reaches an operation whose security is optional',
+		requests: [
+			{ method: 'GET', path: '/security/optional' },
+			{ method: 'GET', path: '/security/optional', headers: { Authorization: `Bearer ${CREDENTIALS.bearerToken}` } },
+		],
+		statuses: [200, 200],
+		operations: ['securityOptional', 'securityOptional'],
+		skipDrivers: { 'jaxrs-server': NO_AUTHENTICATION },
+	},
 ]
 
 /**

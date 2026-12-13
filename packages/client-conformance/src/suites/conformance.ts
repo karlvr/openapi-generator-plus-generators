@@ -1103,6 +1103,48 @@ export const CASES: ConformanceCase[] = [
 			expect(requests[0].headers['authorization']).toEqual([`Basic ${BASIC_CREDENTIAL}`])
 		},
 	},
+	{
+		id: 'security-alternatives',
+		description: 'sends the credential of at least one of the alternative security requirements',
+		requests: [{ method: 'GET', path: '/security/alternatives' }],
+		knownDefects: {
+			'java-retrofit': 'the client gives a caller no way to supply a credential, so it sends none',
+		},
+		expectRequests(requests) {
+			const apiKey = requests[0].headers['x-api-key']
+			const authorization = requests[0].headers['authorization']
+			if (apiKey !== undefined) {
+				expect(apiKey).toEqual([CREDENTIALS.apiKeyHeader])
+			}
+			if (authorization !== undefined) {
+				expect(authorization).toEqual([`Bearer ${CREDENTIALS.bearerToken}`])
+			}
+			expect(apiKey !== undefined || authorization !== undefined).toBe(true)
+		},
+	},
+	{
+		id: 'security-combined',
+		description: 'sends the credential of every scheme of a security requirement',
+		requests: [{ method: 'GET', path: '/security/combined' }],
+		knownDefects: {
+			'java-retrofit': 'the client gives a caller no way to supply a credential, so it sends none',
+		},
+		expectRequests(requests) {
+			expect(requests[0].headers['x-api-key']).toEqual([CREDENTIALS.apiKeyHeader])
+			expect(requests[0].headers['authorization']).toEqual([`Bearer ${CREDENTIALS.bearerToken}`])
+		},
+	},
+	{
+		id: 'security-optional',
+		description: 'calls an operation whose security is optional, and sends a correct credential if it sends one',
+		requests: [{ method: 'GET', path: '/security/optional' }],
+		expectRequests(requests) {
+			const authorization = requests[0].headers['authorization']
+			if (authorization !== undefined) {
+				expect(authorization).toEqual([`Bearer ${CREDENTIALS.bearerToken}`])
+			}
+		},
+	},
 ]
 
 /**

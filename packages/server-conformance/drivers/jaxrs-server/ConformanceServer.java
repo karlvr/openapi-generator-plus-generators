@@ -309,5 +309,20 @@ public class ConformanceServer extends ServerConformanceHarness {
 		public void securityBasic() {
 			record("securityBasic");
 		}
+
+		@Override
+		public void securityAlternatives() {
+			record("securityAlternatives");
+		}
+
+		@Override
+		public void securityCombined() {
+			record("securityCombined");
+		}
+
+		@Override
+		public void securityOptional() {
+			record("securityOptional");
+		}
 	}
 }
