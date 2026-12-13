@@ -1,5 +1,11 @@
 # @openapi-generator-plus/typescript-fetch-client-generator2
 
+## 3.0.1
+
+### Patch Changes
+
+- f87f3a5: Fix the types of optional response headers to support the TypeScript `exactOptionalPropertyTypes` option
+
 ## 3.0.0
 
 ### Major Changes
