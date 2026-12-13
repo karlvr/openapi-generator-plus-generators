@@ -48,6 +48,7 @@ const STRICT_TSCONFIG = {
 		types: ['node'],
 		strict: true,
 		noUncheckedIndexedAccess: true,
+		exactOptionalPropertyTypes: true,
 		noImplicitOverride: true,
 		noImplicitReturns: true,
 		noFallthroughCasesInSwitch: true,

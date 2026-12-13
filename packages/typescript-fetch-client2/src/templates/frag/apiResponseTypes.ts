@@ -87,10 +87,7 @@ function collectInterfaces(generatorContext: CodegenGeneratorContext, op: Codege
 
 function renderContentInterface(generatorContext: CodegenGeneratorContext, op: CodegenOperation, response: CodegenResponse, content: CodegenContent): string {
 	const interfaceName = responseInterfaceName(generatorContext, op, response, content)
-	const headersBlock = response.headers ? ts`
-	headers: {
-${each(response.headers, (h) => `		${stringLiteral(generatorContext, h.name)}?: ${h.schema.nativeType}`, '\n')}
-	}` : '	headers?: undefined'
+	const headersBlock = responseHeadersBlock(generatorContext, response)
 
 	let bodyBlock: string
 	if (content.nativeType) {
@@ -116,14 +113,27 @@ ${headersBlock}
 
 function renderNoContentInterface(generatorContext: CodegenGeneratorContext, op: CodegenOperation, response: CodegenResponse): string {
 	const interfaceName = responseInterfaceName(generatorContext, op, response, null)
-	const headersBlock = response.headers ? ts`
-	headers: {
-${each(response.headers, (h) => `		${stringLiteral(generatorContext, h.name)}?: ${h.schema.nativeType}`, '\n')}
-	}` : '	headers?: undefined'
+	const headersBlock = responseHeadersBlock(generatorContext, response)
 	return ts`
 export interface ${interfaceName} {
 	${responseStatusLine(response)}
 	body?: undefined
 ${headersBlock}
 }`
+}
+
+/**
+ * Render the `headers` member of a response interface. Each header is optional, because a server
+ * can leave it out. The type of each header includes `undefined`, because the parsed response sets
+ * the key of every documented header, also when the server leaves the header out. This keeps the
+ * generated code valid when the TypeScript option `exactOptionalPropertyTypes` is on.
+ */
+function responseHeadersBlock(generatorContext: CodegenGeneratorContext, response: CodegenResponse): string {
+	if (!response.headers) {
+		return '	headers?: undefined'
+	}
+	return ts`
+	headers: {
+${each(response.headers, (h) => `		${stringLiteral(generatorContext, h.name)}?: ${h.schema.nativeType} | undefined`, '\n')}
+	}`
 }
