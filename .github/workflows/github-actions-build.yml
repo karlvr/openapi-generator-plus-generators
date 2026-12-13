@@ -59,7 +59,19 @@ jobs:
             test-group: java-cxf-spring-server
           - node-version: 26.x
             full-tests: true
-            test-group: typescript-fetch
+            test-group: typescript-express-example-server
+          - node-version: 26.x
+            full-tests: true
+            test-group: typescript-fetch-client
+          - node-version: 26.x
+            full-tests: true
+            test-group: typescript-fetch-client2
+          - node-version: 26.x
+            full-tests: true
+            test-group: typescript-fetch-node-client
+          - node-version: 26.x
+            full-tests: true
+            test-group: typescript-fetch-node-client2
           - node-version: 26.x
             full-tests: true
             test-group: other
